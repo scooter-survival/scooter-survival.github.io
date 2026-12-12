@@ -44,7 +44,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .sc{color:#fff;line-height:1}
 .sc b{font-size:clamp(30px,4.4vw,44px)}
 .sc span{display:inline-block;margin-left:8px;font-size:15px;background:var(--yel);color:#3a3448;border:3px solid #3a3448;border-radius:8px;padding:1px 7px;box-shadow:0 3px 0 #3a3448;vertical-align:top}
-.sc small{display:inline-block;margin-top:10px;font-size:13px;color:#fff;background:#3a3448cc;border-radius:8px;padding:2px 8px}
+.sc small{display:block;width:max-content;margin-top:10px;font-size:13px;color:#fff;background:#3a3448cc;border-radius:8px;padding:2px 8px}
 .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .pill{background:#fffdf6;color:#3a3448;border:3px solid #3a3448;border-radius:10px;box-shadow:0 3px 0 #3a3448;padding:2px 10px;font-size:15px;white-space:nowrap}
 .pill.y{background:var(--yel)}.pill.r{background:var(--rose);color:#fff}
@@ -85,7 +85,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="scr" id="scr">
     <canvas id="c" aria-label="遊戲畫面"></canvas>
     <div class="hud">
-      <div class="sc"><b id="score">0</b><span id="mult">x1</span><small id="next"></small></div>
+      <div class="sc"><b id="score">0</b><span id="mult">x1</span><small id="next"></small><small id="msb"></small></div>
       <div class="rt"><span class="pill y">珍奶 <b id="boba">0</b>　雞排 <b id="chick">0</b></span><span class="pill"><b id="kmh">0</b> km/h</span>
         <span class="pill y" id="shield" hidden>安全帽</span><span class="pill r" id="turbo" hidden>衝刺</span><span class="pill r" id="combo" hidden>x2 連擊</span></div>
     </div>
@@ -520,7 +520,8 @@ function ev(id,v=1){let ch=false,fin=false;
   if(fin)msSave();renderMs()}
 function renderMs(){
   $('msOv').innerHTML=`<h4>任務・全部完成倍率變 x${mult()+1}</h4>`+ms.cur.map(m=>`<div class="m ${m.done?'ok':''}"><span>${m.done?'✓ ':''}${MDEF[m.id].t(m.n)}</span><span>${m.p}/${m.n}</span><div class="bar"><i style="width:${Math.round(m.p/m.n*100)}%"></i></div></div>`).join('');
-  $('mult').textContent='x'+mult()}
+  $('mult').textContent='x'+mult();
+  $('msb').textContent=`任務 ${ms.cur.filter(m=>m.done).length}/3・${touch?'暫停':'按 P'}可看`}
 let popT=0;function pop(t){const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>e.classList.remove('on'),700)}
 function nearMiss(label,id){s.combo++;s.comboT=2.6;s.maxCombo=Math.max(s.maxCombo,s.combo);s.nears++;
   const b=10*Math.min(s.combo,10);s.pts+=b;pop(`${label} +${b}`);tone(660+Math.min(s.combo,10)*60,.09,'triangle',.07);

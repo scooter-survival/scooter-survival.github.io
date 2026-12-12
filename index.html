@@ -623,18 +623,18 @@ function bgNoise(t,d,v,type,f){if(!bg.nb){const n=ac.sampleRate;bg.nb=ac.createB
   const s2=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=bg.nb;fl.type=type;fl.frequency.value=f;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s2.connect(fl);fl.connect(g);g.connect(bg.g);s2.start(t);s2.stop(t+d+.02)}
 function bgDrum(c,t){
-  if(c==='k'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(bg.g);o.start(t);o.stop(t+.16)}
+  if(c==='k'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(bg.g);o.start(t);o.stop(t+.16);bgNoise(t,.025,.25,'bandpass',900)}
   else if(c==='s')bgNoise(t,.11,.22,'bandpass',1800);
   else if(c==='h')bgNoise(t,.03,.08,'highpass',7000);
   else if(c==='w')bgVoice('sine',1250,t,.05,.18);
   else if(c==='c'){bgNoise(t,.7,.12,'lowpass',2500);bgVoice('sine',110,t,.9,.12)}}
 function bgStep(S,i,t,e){const bar=Math.floor(i/8)%S.mel.length,pos=i%8,M=S.mel[bar],root=S.ch[bar],minor=S.q[bar]==='m';
-  const n=M[pos];if(n>0){let k=1;while(pos+k<8&&M[pos+k]===-1)k++;bgVoice(S.lead,mid(n),t,e*k*.92,S.lead==='triangle'?.22:.11)}
-  const b=S.bass[pos];if(b!==null)bgVoice('triangle',mid(root-12+b),t,e*.9,.28);
-  if(S.arp){const tones=[0,minor?3:4,7,12];bgVoice('square',mid(root+12+tones[pos%4]),t,e*.45,.035)}
+  const n=M[pos];if(n>0){let k=1;while(pos+k<8&&M[pos+k]===-1)k++;bgVoice(S.lead,mid(n),t,e*k*.92,S.lead==='triangle'?.4:.2)}
+  const b=S.bass[pos];if(b!==null)bgVoice('square',mid(root+b),t,e*.9,.12);
+  if(S.arp){const tones=[0,minor?3:4,7,12];bgVoice('square',mid(root+12+tones[pos%4]),t,e*.45,.06)}
   const d=S.dr[bar%S.dr.length][pos];if(d!=='-')bgDrum(d,t)}
 function bgmTick(active,duck){if(!ac)return;if(!bg.g){bg.g=ac.createGain();bg.g.gain.value=0;bg.g.connect(ac.destination)}
-  const want=active&&bg.on?(duck?.12:.42):0;bg.g.gain.setTargetAtTime(want,ac.currentTime,.25);
+  const want=active&&bg.on?(duck?.2:.75):0;bg.g.gain.setTargetAtTime(want,ac.currentTime,.25);
   if(want<.01){bg.next=0;return}
   const zi=s.zone||0;if(bg.song<0||(zi!==bg.song&&bg.step%8===0)){if(zi!==bg.song){bg.song=zi;bg.step=0}}
   const S=SONGS[bg.song],e=60/(S.bpm*(1+Math.min(.2,Math.max(0,(s.spd-20)/16*.2))))/2; // 騎越快，曲子稍微變快

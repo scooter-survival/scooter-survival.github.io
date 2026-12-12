@@ -79,7 +79,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </style>
 <div class="top">
   <div><h1>機車道生存戰</h1><p class="sub">在台灣車陣裡左閃右閃，撐越久分數越高。</p></div>
-  <div style="display:flex;gap:10px;align-items:center"><span class="best"><small>最佳</small><span id="best">0</span> 分</span><button class="b" id="pause">暫停</button></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="best"><small>最佳</small><span id="best">0</span> 分</span><button class="b" id="mute">音樂 開</button><button class="b" id="pause">暫停</button></div>
 </div>
 <div class="frame">
   <div class="scr" id="scr">
@@ -95,7 +95,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="ov" id="ov"><div>
       <h2 id="ovT">載入中…</h2>
       <p id="ovP"></p>
-      <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span></div>
+      <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>音樂開關</span><b>P</b><span>暫停</span></div>
       <div class="msl" id="msOv"></div>
       <button id="go" disabled>出發</button>
     </div></div>
@@ -597,6 +597,51 @@ function musicTick(vol){if(!ac)return;if(!mg){mg=ac.createGain();mg.gain.value=0
       g.gain.setValueAtTime(.0001,mt);g.gain.exponentialRampToValueAtTime(.5,mt+.01);g.gain.exponentialRampToValueAtTime(.001,mt+dur*.95);o.connect(g);g.connect(mg);o.start(mt);o.stop(mt+dur)}
     mt+=dur}}
 
+// ---------- 背景音樂：四首原創 8-bit 曲子，每個場景一首 ----------
+// mel：每小節 8 個八分音符（MIDI 音高；0 休止；-1 延長上一個音）
+// ch/q：每小節的和弦根音與大小調（M 大、m 小）；bass：低音在和弦根音上的音程；dr：k 大鼓 s 小鼓 h 鈸 w 木魚 c 鑼
+const SONGS=[
+ {n:'白天',bpm:140,lead:'square',arp:1,ch:[48,43,45,41,48,43,41,43],q:'MMmMMMMM',bass:[0,null,12,null,0,7,12,null],dr:['k-h-s-h-','k-hks-hh'],
+  mel:[[76,0,79,0,84,-1,83,81],[79,-1,74,0,79,81,79,77],[76,0,72,0,76,-1,77,76],[74,-1,72,74,77,-1,0,0],
+       [76,79,84,79,76,79,84,86],[83,-1,79,-1,74,76,77,79],[81,-1,77,-1,72,74,77,81],[79,-1,-1,-1,74,-1,0,0]]},
+ {n:'下雨天',bpm:100,lead:'triangle',arp:0,ch:[45,41,48,43,45,41,43,40],q:'mMMMmMMM',bass:[0,null,null,null,7,null,null,null],dr:['k---s---','k-h-s--h'],
+  mel:[[76,-1,-1,74,72,-1,69,-1],[72,-1,74,-1,76,-1,-1,0],[79,-1,76,-1,74,72,74,-1],[74,-1,-1,-1,0,0,71,72],
+       [76,-1,81,-1,79,76,74,-1],[72,-1,77,-1,76,-1,72,-1],[74,-1,76,-1,79,-1,74,-1],[71,-1,-1,-1,68,-1,0,0]]},
+ {n:'夜市',bpm:150,lead:'square',arp:1,ch:[50,50,46,48,50,50,43,45],q:'mmMMmmmM',bass:[0,0,12,null,0,12,7,10],dr:['k-hsk-hs','kkhsk-hs'],
+  mel:[[74,0,77,74,0,81,79,77],[74,-1,72,74,0,77,0,74],[82,0,81,79,0,77,79,-1],[79,0,77,76,0,72,76,79],
+       [86,0,84,81,0,84,81,77],[79,-1,77,74,77,79,81,-1],[82,0,81,79,0,77,74,-1],[76,0,73,76,81,-1,0,0]]},
+ {n:'廟口',bpm:132,lead:'square',arp:0,ch:[48,45,41,43,48,45,41,48],q:'MmMMMmMM',bass:[0,null,7,null,0,null,7,null],dr:['c-w-s-w-','k-wks-ww'],
+  mel:[[72,74,76,-1,79,76,74,-1],[76,79,81,-1,79,76,74,72],[74,-1,72,74,76,-1,72,-1],[74,-1,-1,-1,79,-1,0,0],
+       [84,-1,81,79,81,-1,79,76],[79,-1,76,74,76,-1,72,-1],[74,76,79,76,74,72,74,-1],[72,-1,-1,-1,0,0,0,0]]}];
+const bg={g:null,on:true,song:-1,step:0,next:0,nb:null};
+try{bg.on=localStorage.getItem('moto-bgm')!=='off'}catch(e){}
+const mid=n=>440*2**((n-69)/12);
+function bgVoice(type,f,t,d,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v*.7,t+Math.max(.01,d-.03));g.gain.linearRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(bg.g);o.start(t);o.stop(t+d+.02)}
+function bgNoise(t,d,v,type,f){if(!bg.nb){const n=ac.sampleRate;bg.nb=ac.createBuffer(1,n,n);const c=bg.nb.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1}
+  const s2=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=bg.nb;fl.type=type;fl.frequency.value=f;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s2.connect(fl);fl.connect(g);g.connect(bg.g);s2.start(t);s2.stop(t+d+.02)}
+function bgDrum(c,t){
+  if(c==='k'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(bg.g);o.start(t);o.stop(t+.16)}
+  else if(c==='s')bgNoise(t,.11,.22,'bandpass',1800);
+  else if(c==='h')bgNoise(t,.03,.08,'highpass',7000);
+  else if(c==='w')bgVoice('sine',1250,t,.05,.18);
+  else if(c==='c'){bgNoise(t,.7,.12,'lowpass',2500);bgVoice('sine',110,t,.9,.12)}}
+function bgStep(S,i,t,e){const bar=Math.floor(i/8)%S.mel.length,pos=i%8,M=S.mel[bar],root=S.ch[bar],minor=S.q[bar]==='m';
+  const n=M[pos];if(n>0){let k=1;while(pos+k<8&&M[pos+k]===-1)k++;bgVoice(S.lead,mid(n),t,e*k*.92,S.lead==='triangle'?.22:.11)}
+  const b=S.bass[pos];if(b!==null)bgVoice('triangle',mid(root-12+b),t,e*.9,.28);
+  if(S.arp){const tones=[0,minor?3:4,7,12];bgVoice('square',mid(root+12+tones[pos%4]),t,e*.45,.035)}
+  const d=S.dr[bar%S.dr.length][pos];if(d!=='-')bgDrum(d,t)}
+function bgmTick(active,duck){if(!ac)return;if(!bg.g){bg.g=ac.createGain();bg.g.gain.value=0;bg.g.connect(ac.destination)}
+  const want=active&&bg.on?(duck?.12:.42):0;bg.g.gain.setTargetAtTime(want,ac.currentTime,.25);
+  if(want<.01){bg.next=0;return}
+  const zi=s.zone||0;if(bg.song<0||(zi!==bg.song&&bg.step%8===0)){if(zi!==bg.song){bg.song=zi;bg.step=0}}
+  const S=SONGS[bg.song],e=60/(S.bpm*(1+Math.min(.2,Math.max(0,(s.spd-20)/16*.2))))/2; // 騎越快，曲子稍微變快
+  if(bg.next<ac.currentTime)bg.next=ac.currentTime+.06;
+  while(bg.next<ac.currentTime+.3){bgStep(S,bg.step,bg.next,e);bg.step=(bg.step+1)%(S.mel.length*8);bg.next+=e}}
+function setBgm(on){bg.on=on;try{localStorage.setItem('moto-bgm',on?'on':'off')}catch(e){}$('mute').textContent=on?'音樂 開':'音樂 關'}
+
 // ---------- 操作 ----------
 function lane(d){if(!s.run||s.paused)return;s.lane=Math.max(0,Math.min(2,s.lane+d))}
 function jump(){if(!s.run||s.paused)return;if(s.py<=.001){s.duck=0;s.vy=9.6;s.py=.001;s.jbuf=0}else s.jbuf=.18}
@@ -700,7 +745,7 @@ const ro=new ResizeObserver(fit);ro.observe(scr);fit();
 let last=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   if(s.run&&!s.paused)update(dt);
-  envStep(dt);rainStep(dt);musicTick(s.run&&!s.paused?s.musicV||0:0);
+  envStep(dt);rainStep(dt);musicTick(s.run&&!s.paused?s.musicV||0:0);bgmTick(s.run&&!s.paused,(s.musicV||0)>.003);
   s.shake=Math.max(0,(s.shake||0)-dt);const k=s.shake*.6;
   sun.position.set(s.px-10,24,10);sun.target.position.set(s.px,0,-16);
   cam.position.set(s.px*.55+rnd(-k,k),2.9+s.py*.35+rnd(-k,k),6.2);cam.lookAt(s.px*.55,.9+s.py*.2,-9);
@@ -717,13 +762,15 @@ function togglePause(){if(!s.run)return;s.paused=!s.paused;$('pause').textConten
   $('ov').hidden=!s.paused}
 $('go').addEventListener('click',()=>{if(s.paused)togglePause();else start()});
 $('pause').addEventListener('click',togglePause);
+$('mute').addEventListener('click',()=>setBgm(!bg.on));setBgm(bg.on);
 // 鍵盤：同時認 e.code、e.key 和舊的 keyCode，注音輸入法開著也能用
-const KEYC={37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',32:'Space',13:'Enter',27:'Escape',65:'KeyA',68:'KeyD',87:'KeyW',83:'KeyS',88:'KeyX',90:'KeyZ',72:'KeyH',80:'KeyP'};
-const KEYK={arrowleft:'ArrowLeft',arrowright:'ArrowRight',arrowup:'ArrowUp',arrowdown:'ArrowDown',' ':'Space',enter:'Enter',escape:'Escape',a:'KeyA',d:'KeyD',w:'KeyW',s:'KeyS',x:'KeyX',z:'KeyZ',h:'KeyH',p:'KeyP'};
+const KEYC={37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',32:'Space',13:'Enter',27:'Escape',65:'KeyA',68:'KeyD',87:'KeyW',83:'KeyS',88:'KeyX',90:'KeyZ',72:'KeyH',80:'KeyP',77:'KeyM'};
+const KEYK={arrowleft:'ArrowLeft',arrowright:'ArrowRight',arrowup:'ArrowUp',arrowdown:'ArrowDown',' ':'Space',enter:'Enter',escape:'Escape',a:'KeyA',d:'KeyD',w:'KeyW',s:'KeyS',x:'KeyX',z:'KeyZ',h:'KeyH',p:'KeyP',m:'KeyM'};
 const CODES=new Set(Object.values(KEYC));
 const code=e=>(CODES.has(e.code)?e.code:'')||KEYK[(e.key||'').toLowerCase()]||KEYC[e.keyCode]||'';
 let keyUsed=false;
 function onKey(e){const c=code(e);if(!c)return;keyUsed=true;
+  if(c==='KeyM'&&!e.repeat){setBgm(!bg.on);return}
   if(!s.run&&!s.paused){if((c==='Enter'||c==='Space')&&!$('go').disabled&&!$('ov').hidden){e.preventDefault();start()}return}
   const map={ArrowLeft:()=>lane(-1),KeyA:()=>lane(-1),ArrowRight:()=>lane(1),KeyD:()=>lane(1),ArrowUp:jump,KeyW:jump,ArrowDown:duck,KeyS:duck,Space:horn,KeyH:horn};
   e.preventDefault();

@@ -79,7 +79,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </style>
 <div class="top">
   <div><h1>機車道生存戰</h1><p class="sub">在台灣車陣裡左閃右閃，撐越久分數越高。</p></div>
-  <div style="display:flex;gap:10px;align-items:center"><span class="best"><small>最佳</small><span id="best">0</span> 分</span><button class="b" id="mute">音樂 開</button><button class="b" id="pause">暫停</button></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="best"><small>最佳</small><span id="best">0</span> 分</span><button class="b" id="mute">聲音 開</button><button class="b" id="pause">暫停</button></div>
 </div>
 <div class="frame">
   <div class="scr" id="scr">
@@ -95,7 +95,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="ov" id="ov"><div>
       <h2 id="ovT">載入中…</h2>
       <p id="ovP"></p>
-      <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>音樂開關</span><b>P</b><span>暫停</span></div>
+      <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>音樂／環境音開關</span><b>P</b><span>暫停</span></div>
       <div class="msl" id="msOv"></div>
       <button id="go" disabled>出發</button>
     </div></div>
@@ -640,7 +640,49 @@ function bgmTick(active,duck){if(!ac)return;if(!bg.g){bg.g=ac.createGain();bg.g.
   const S=SONGS[bg.song],e=60/(S.bpm*(1+Math.min(.2,Math.max(0,(s.spd-20)/16*.2))))/2; // 騎越快，曲子稍微變快
   if(bg.next<ac.currentTime)bg.next=ac.currentTime+.06;
   while(bg.next<ac.currentTime+.3){bgStep(S,bg.step,bg.next,e);bg.step=(bg.step+1)%(S.mel.length*8);bg.next+=e}}
-function setBgm(on){bg.on=on;try{localStorage.setItem('moto-bgm',on?'on':'off')}catch(e){}$('mute').textContent=on?'音樂 開':'音樂 關'}
+// ---------- 環境音：疊在主旋律上，每個場景不同 ----------
+// 持續的底噪（車流、雨、人聲、油炸）用循環噪音加濾波；零星的聲音（喇叭、鍋鏟、鑼鼓…）隨機觸發
+const am={g:null,beds:null,W:null};
+function noiseBuf(kind){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);let l=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==='brown'){l=(l+.02*w)/1.02;c[i]=l*3.5}else c[i]=w}return b}
+function bed(buf,chain){const s2=ac.createBufferSource();s2.buffer=buf;s2.loop=true;let n=s2;
+  for(const [type,f,q] of chain){const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;n.connect(fl);n=fl}
+  const g=ac.createGain();g.gain.value=0;n.connect(g);g.connect(am.g);s2.start();return g}
+// 各底噪在四個場景（白天、雨天、夜市、廟口）的音量
+const BED={traffic:[.5,.12,.15,.12],rain:[0,.3,0,0],crowd:[.06,0,.3,.22],sizzle:[0,0,.09,0]};
+function ambInit(){am.g=ac.createGain();am.g.gain.value=0;am.g.connect(ac.destination);am.W=noiseBuf('white');const Br=noiseBuf('brown');
+  am.beds={traffic:bed(Br,[['lowpass',420]]),rain:bed(am.W,[['highpass',900],['lowpass',7500]]),crowd:bed(am.W,[['bandpass',650,.9]]),sizzle:bed(am.W,[['highpass',3500]])}}
+function nz(t,d,v,type,f,q){const s2=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=am.W;fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s2.connect(fl);fl.connect(g);g.connect(am.g);s2.start(t,Math.random()*1.5);s2.stop(t+d+.02)}
+function tn(type,f,t,d,v,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(am.g);o.start(t);o.stop(t+d+.02)}
+function suona(t){const ph=[72,74,76,79,81,79,76,74],o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
+  o.type='sawtooth';fl.type='bandpass';fl.frequency.value=1400;fl.Q.value=2.5;lfo.frequency.value=6;lg.gain.value=8;lfo.connect(lg);lg.connect(o.frequency);
+  let tt=t;const st=Math.floor(Math.random()*3);for(let i=0;i<5;i++){o.frequency.setValueAtTime(mid(ph[(st+i)%ph.length]),tt);tt+=rnd(.25,.45)}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.08,t+.05);g.gain.setValueAtTime(.08,tt-.1);g.gain.linearRampToValueAtTime(.0001,tt);
+  o.connect(fl);fl.connect(g);g.connect(am.g);o.start(t);lfo.start(t);o.stop(tt+.05);lfo.stop(tt+.05)}
+// 每秒平均觸發次數、觸發時要發的聲音
+const AMB=[
+  // 白天街道：遠處有人按喇叭、機車從旁邊呼嘯而過
+  [[.15,t=>{const f=rnd(380,520);for(const at of[0,.16])tn('square',f,t+at,.12,.03)}],
+   [.3,t=>{const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),f=rnd(70,110);o.type='sawtooth';o.frequency.setValueAtTime(f*1.15,t);o.frequency.linearRampToValueAtTime(f*.85,t+1.4);
+     fl.type='lowpass';fl.frequency.value=900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.7);g.gain.linearRampToValueAtTime(.0001,t+1.4);o.connect(fl);fl.connect(g);g.connect(am.g);o.start(t);o.stop(t+1.45)}]],
+  // 下雨天：雨滴打在地上、偶爾遠處打雷
+  [[7,t=>tn('sine',rnd(1800,4200),t,.02,.025)],[.025,t=>nz(t,3.5,.35,'lowpass',140)]],
+  // 夜市：鍋鏟敲鐵鍋、油炸劈啪、攤販搖鈴
+  [[.7,t=>{const b=rnd(1500,2200);for(const m of[1,1.51,2.27])tn('sine',b*m,t,.28,.03)}],
+   [9,t=>nz(t,.012,rnd(.04,.12),'highpass',2500)],
+   [.12,t=>{for(let i=0;i<4;i++)tn('triangle',2600,t+i*.09,.08,.04)}]],
+  // 廟口遶境：鑼、大鼓、一串鞭炮、嗩吶
+  [[.15,t=>{for(const [f,v] of[[110,.12],[163,.07],[231,.05],[347,.03]])tn('sine',f,t,2.6,v,f*.97)}],
+   [.6,t=>{tn('sine',90,t,.35,.22,45);nz(t,.05,.15,'lowpass',600)}],
+   [.06,t=>{const n=25+Math.floor(Math.random()*20);let tt=t;for(let i=0;i<n;i++){nz(tt,.03,rnd(.15,.35),'bandpass',rnd(900,2500),.7);tt+=rnd(.03,.07)}}],
+   [.07,t=>suona(t)]]];
+function ambTick(dt,active){if(!ac)return;if(!am.g)ambInit();const want=active&&bg.on?.6:0;am.g.gain.setTargetAtTime(want,ac.currentTime,.3);if(want<.01)return;
+  const z=s.zone||0,now=ac.currentTime;
+  for(const k in BED){const flick=k==='crowd'||k==='sizzle';am.beds[k].gain.setTargetAtTime(BED[k][z]*(flick?rnd(.6,1.2):1),now,flick?.08:.8)}
+  for(const [p,fn] of AMB[z])if(Math.random()<p*dt)fn(now+.02)}
+function setBgm(on){bg.on=on;try{localStorage.setItem('moto-bgm',on?'on':'off')}catch(e){}$('mute').textContent=on?'聲音 開':'聲音 關'}
 
 // ---------- 操作 ----------
 function lane(d){if(!s.run||s.paused)return;s.lane=Math.max(0,Math.min(2,s.lane+d))}
@@ -745,7 +787,7 @@ const ro=new ResizeObserver(fit);ro.observe(scr);fit();
 let last=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   if(s.run&&!s.paused)update(dt);
-  envStep(dt);rainStep(dt);musicTick(s.run&&!s.paused?s.musicV||0:0);bgmTick(s.run&&!s.paused,(s.musicV||0)>.003);
+  envStep(dt);rainStep(dt);musicTick(s.run&&!s.paused?s.musicV||0:0);bgmTick(s.run&&!s.paused,(s.musicV||0)>.003);ambTick(dt,s.run&&!s.paused);
   s.shake=Math.max(0,(s.shake||0)-dt);const k=s.shake*.6;
   sun.position.set(s.px-10,24,10);sun.target.position.set(s.px,0,-16);
   cam.position.set(s.px*.55+rnd(-k,k),2.9+s.py*.35+rnd(-k,k),6.2);cam.lookAt(s.px*.55,.9+s.py*.2,-9);

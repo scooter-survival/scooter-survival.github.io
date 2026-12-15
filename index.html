@@ -1030,7 +1030,7 @@ function over(name){hideTut();s.run=false;const first=!s.over;s.over=true;
   if(sc>best){best=sc;nb=true;try{localStorage.setItem('moto-best',best)}catch(e){}}
   $('best').textContent=$('best2').textContent=best;
   $('ovT').textContent='0 分';$('stamp').hidden=!nb;
-  shop.w+=s.boba;shop.c+=s.chick;shopSave();updWallet();$('shopO').hidden=false;s.oname=name;ovMsg();$('dbl').hidden=!(s.boba>0);
+  shop.w+=s.boba;shop.c+=s.chick;shopSave();updWallet();s.oname=name;ovMsg();$('dbl').hidden=!(s.boba>0);
   msSave();renderMs();$('go').textContent='再騎一次';setTimeout(()=>{$('ov').hidden=false;$('go').focus();countUp($('ovT'),sc,'',' 分')},first?950:150)}
 function ovMsg(){$('ovP').textContent=`撞到${s.oname}・${Math.floor(s.dist)} 公尺・存進珍奶 ${s.boba*(s.dbl?2:1)} 杯${s.dbl?'（加倍）':''}、雞排 ${s.chick} 塊`}
 // 假廣告：之後上架時換成平台的獎勵廣告

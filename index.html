@@ -35,6 +35,7 @@ button{font:inherit;font-size:17px;min-height:46px;padding:0 24px;border:3px sol
 button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
 button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
 button.b{background:var(--blue);color:#fff;text-shadow:0 2px 0 #0003}
+@media (prefers-reduced-motion:reduce){.iris{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -89,6 +90,53 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 /* 玩法說明：在卡片裡展開 */
 .help{text-align:left;max-height:46svh;overflow:auto;margin:0 0 16px;padding-right:4px;display:grid;gap:10px;font-size:14px}
 .help[hidden],.msl[hidden]{display:none}
+.tap{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:linear-gradient(#3a344866,#3a344800 60%);cursor:pointer}
+.tap[hidden]{display:none}
+/* 開場：標題從上面掉下來彈兩下，「最佳」和提示依序跳出 */
+.tap .logo{animation:drop .8s cubic-bezier(.3,1.6,.5,1) both}
+.tap .bestl{animation:popin .4s .5s cubic-bezier(.3,1.6,.5,1) both}
+.tap .tapgo{animation:popin .4s .75s cubic-bezier(.3,1.6,.5,1) both,blink 1.1s 1.2s steps(2) infinite}
+@keyframes drop{from{transform:translateY(-60vh) rotate(-6deg)}to{transform:none}}
+@keyframes popin{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+/* 開場時把分數和按鈕收起來 */
+.scr.title .hud,.scr.title .pad{opacity:0;pointer-events:none}
+.hud,.pad{transition:opacity .4s}
+/* 卡片（暫停／結束）彈上來 */
+.ov:not([hidden])>div{animation:cardup .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes cardup{from{transform:translateY(60px) scale(.85);opacity:0}}
+.stamp{display:inline-block;margin:0 0 6px;font-size:20px;color:#fff;background:var(--rose);border:3px solid #3a3448;border-radius:10px;padding:2px 12px;transform:rotate(-8deg);animation:stamp .5s .35s cubic-bezier(.3,1.8,.5,1) both}
+.stamp[hidden]{display:none}
+@keyframes stamp{from{transform:rotate(-8deg) scale(3);opacity:0}}
+/* 「出發！」大字 */
+.burst{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(44px,10vw,80px);color:var(--yel);pointer-events:none;opacity:0;
+  text-shadow:4px 0 #3a3448,-4px 0 #3a3448,0 4px #3a3448,0 -4px #3a3448,4px 4px #3a3448,-4px 4px #3a3448,4px -4px #3a3448,-4px -4px #3a3448,0 9px #3a344866}
+.burst.on{animation:burst .9s ease-out}
+@keyframes burst{0%{opacity:0;transform:scale(2.4)}20%{opacity:1;transform:scale(.9)}35%{transform:scale(1.05)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+/* 換場景：斜斜的橫幅從左邊滑進來、停一下、往右滑出去 */
+.zb{position:absolute;left:0;right:0;top:40%;height:0;pointer-events:none}
+.zb span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%) skewX(-10deg);white-space:nowrap;font-size:clamp(26px,6vw,44px);color:#fff;background:var(--rose);border:4px solid #3a3448;border-radius:12px;box-shadow:0 6px 0 #3a3448;padding:6px 28px;opacity:0}
+.zb.on span{animation:zb 2.2s cubic-bezier(.2,.9,.3,1)}
+@keyframes zb{0%{opacity:1;transform:translate(-250%,-50%) skewX(-10deg)}18%{transform:translate(-50%,-50%) skewX(-10deg)}80%{opacity:1;transform:translate(-50%,-50%) skewX(-10deg)}100%{opacity:1;transform:translate(150%,-50%) skewX(-10deg)}}
+/* 撞車閃白 */
+.whit{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.whit.on{animation:whit .5s ease-out}
+@keyframes whit{0%{opacity:.85}100%{opacity:0}}
+/* 圓形轉場：圓圈縮小蓋住畫面、再放大打開 */
+.iris{position:absolute;left:50%;top:55%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:0 0 0 300vmax #3a3448;pointer-events:none;opacity:0}
+.iris.close{opacity:1;animation:irisc .38s ease-in forwards}
+.iris.open{opacity:1;animation:iriso .45s ease-out forwards}
+@keyframes irisc{from{transform:scale(250)}to{transform:scale(0)}}
+@keyframes iriso{from{transform:scale(0)}to{transform:scale(250)}}
+.tapgo{margin:14px 0 0;font-size:clamp(20px,4.5vw,28px);color:#fff;text-shadow:3px 0 #3a3448,-3px 0 #3a3448,0 3px #3a3448,0 -3px #3a3448;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#9fdcea;z-index:9;padding:20px}
+.load[hidden]{display:none}
+.lbar{width:min(260px,70vw);height:18px;margin:16px auto 8px;border:3px solid #3a3448;border-radius:8px;background:#fffdf6;overflow:hidden;box-shadow:0 4px 0 #3a3448}
+.lbar i{display:block;height:100%;width:5%;background:var(--rose);transition:width .3s}
+#ltxt{color:#3a3448;font-size:15px;margin:10px 0 0}
+.tut{position:absolute;left:50%;top:30%;transform:translateX(-50%);max-width:92%;text-align:center;font-size:clamp(18px,3.4vw,26px);color:#3a3448;background:var(--yel);border:3px solid #3a3448;border-radius:12px;box-shadow:0 5px 0 #3a3448;padding:8px 16px;pointer-events:none;animation:tutin .25s ease-out}
+.tut[hidden]{display:none}
+@keyframes tutin{from{transform:translateX(-50%) scale(.8);opacity:0}}
 .a2hs{margin:14px 0 0;font-size:13px;color:var(--mute)}.a2hs[hidden]{display:none}
 .help h4{margin:4px 0 0;font-size:16px;color:var(--rose)}
 .help p{color:var(--ink);margin:0}.help b{color:var(--blue)}
@@ -104,9 +152,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="flash" id="flash"></div>
   <div class="pop" id="pop"></div>
   <div class="pad"><button id="bB">煞車</button><button class="h" id="bH">叭！</button><button class="g" id="bG">油門</button></div>
-  <div class="ov" id="ov"><div>
+  <div class="tut" id="tut" hidden></div>
+  <div class="burst" id="burst"></div>
+  <div class="zb" id="zb"><span id="zbt"></span></div>
+  <div class="whit" id="whit"></div>
+  <div class="iris" id="iris"></div>
+  <div class="tap" id="tap" hidden><div>
+    <h1 class="logo">機車道生存戰</h1>
+    <span class="bestl">最佳 <span id="best2">0</span> 分</span>
+    <p class="tapgo" id="tapgo">點一下開始</p>
+  </div></div>
+  <div class="ov" id="ov" hidden><div>
     <h1 class="logo">機車道生存戰</h1>
     <span class="bestl">最佳 <span id="best">0</span> 分</span>
+    <div class="stamp" id="stamp" hidden>新紀錄！</div>
     <h2 id="ovT">載入中…</h2>
     <p id="ovP"></p>
     <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>聲音開關</span><b>P</b><span>暫停</span></div>
@@ -129,16 +188,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   </div></div>
 </div>
 
+<div class="load" id="load"><div><h1 class="logo">機車道生存戰</h1><div class="lbar"><i id="lbar"></i></div><p id="ltxt">載入 3D 引擎…</p></div></div>
+<script>document.getElementById('lbar').style.width='15%'</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>document.getElementById('lbar').style.width='60%';document.getElementById('ltxt').textContent='載入字型…'</script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 let best=0;try{best=+localStorage.getItem('moto-best')||0}catch(e){}
-$('best').textContent=best;
+$('best').textContent=$('best2').textContent=best;
 
 function boot(){
-if(!window.THREE){$('ovT').textContent='載入失敗';$('ovP').textContent='3D 引擎沒有載入成功，請重新整理頁面。';return}
+if(!window.THREE){$('ltxt').textContent='3D 引擎沒有載入成功，請重新整理頁面。';return}
 const T=THREE,LX=[-2.2,0,2.2],Z0=-170;
 const cv=$('c'),scr=$('scr');
 const ren=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -674,11 +736,51 @@ function ambTick(dt,active){if(!ac)return;if(!am.g)ambInit();const want=active&&
   for(const [p,fn] of AMB[z])if(Math.random()<p*dt)fn(now+.02)}
 function setBgm(on){bg.on=on;try{localStorage.setItem('moto-bgm',on?'on':'off')}catch(e){}$('mute').textContent=on?'聲音 開':'聲音 關'}
 
+// ---------- 轉場動畫 ----------
+let title=true,tT=0,camB=0;
+const anim=(id,cls='on')=>{const e=$(id);e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls)};
+function zoneBanner(n){$('zbt').textContent=n;anim('zb')}
+// 分數從 0 跳到最終分數
+function countUp(el,to,pre='',post=''){const t0=performance.now(),d=Math.min(1200,400+to/40);
+  const f=now=>{const k=Math.min(1,(now-t0)/d),v=Math.round(to*(1-(1-k)**3));el.textContent=pre+v+post;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+// 再騎一次：圓圈收起來 → 重開 → 圓圈打開
+function irisRestart(){const i=$('iris');i.classList.remove('open');anim('iris','close');setTimeout(()=>{start();i.classList.remove('close');anim('iris','open')},380)}
+
+// ---------- 遊戲內教學 ----------
+// 第一次遇到某種障礙時：時間放慢、跳出提示；做對動作就記住，以後不再提示
+let tut={};try{tut=JSON.parse(localStorage.getItem('moto-tut'))||{}}catch(e){}
+const TUTX={lane:touch?'← 左右滑動，換車道閃開 →':'按 ← → 換車道閃開',jump:touch?'往上滑，跳過去！':'按 ↑ 跳過去！',
+  duck:touch?'往下滑，壓低鑽過去！':'按 ↓ 壓低鑽過去！',horn:touch?'按「叭！」叫它讓開，或換車道':'按空白鍵按喇叭叫它讓開，或換車道'};
+function hideTut(){s.tut=null;$('tut').hidden=true}
+function tutDone(type){if(!s.tut||s.tut.type!==type)return;tut[type]=1;try{localStorage.setItem('moto-tut',JSON.stringify(tut))}catch(e){}hideTut();pop('做得好！')}
+function tutStep(sp){
+  if(s.tut){const o=s.tut.o;if(o.dead||o.safe||o.passed||o.z-o.K.d/2>-.2||(s.tut.type!=='lane'&&Math.abs(o.x-LX[s.lane])>=o.K.w/2+.3))hideTut();return}
+  if(tut.lane&&tut.jump&&tut.duck&&tut.horn)return;
+  const lx=LX[s.lane];
+  for(const o of objs){const K=o.K;if(K.custom||o.dead||o.safe||o.passed||K.w===0)continue;
+    if(Math.abs(o.x-lx)>=K.w/2+.3)continue;
+    const tA=(-(o.z+K.d/2)-.75)/(sp*(1-K.k));if(tA<.45||tA>1.3)continue;
+    const type=K.y0?'duck':K.h<=.8?'jump':K.horn&&!o.cross?'horn':'lane';
+    if(tut[type])continue;
+    s.tut={type,o};const t=$('tut');t.textContent=TUTX[type];t.hidden=false;return}}
+
+// ---------- 畫質自動調整 ----------
+// 2：高（陰影、高解析度）1：中（小陰影）0：低（無陰影、低解析度、沒有雲）；太卡就往下調並記住
+let Q=2;try{const v=localStorage.getItem('moto-q');if(v!==null)Q=Math.max(0,Math.min(2,+v))}catch(e){}
+const fps={t:0,n:0,sum:0};
+function applyQ(){const dpr=window.devicePixelRatio||1;ren.setPixelRatio(Math.min(dpr,Q===2?2:Q===1?1.5:1));
+  sun.castShadow=Q>0;const ms2=Q===2?1024:512;if(sun.shadow.mapSize.x!==ms2){sun.shadow.mapSize.set(ms2,ms2);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+  for(const c of clouds)c.visible=Q>0;fit()}
+function fpsStep(rawDt){if(!s.run||s.paused||s.t<1.5||Q===0){fps.t=fps.n=fps.sum=0;return}
+  fps.t+=rawDt;fps.n++;fps.sum+=rawDt;
+  if(fps.t>=2.5){const avg=fps.sum/fps.n;fps.t=fps.n=fps.sum=0;
+    if(avg>1/42){Q--;try{localStorage.setItem('moto-q',Q)}catch(e){}applyQ()}}}
+
 // ---------- 操作 ----------
-function lane(d){if(!s.run||s.paused)return;s.lane=Math.max(0,Math.min(2,s.lane+d))}
-function jump(){if(!s.run||s.paused)return;if(s.py<=.001){s.duck=0;s.vy=9.6;s.py=.001;s.jbuf=0}else s.jbuf=.18}
-function duck(){if(!s.run||s.paused)return;if(s.py>.01)s.vy=-14;s.duck=.75}
-function horn(){if(!s.run||s.paused||s.hornCd>0)return;s.hornCd=1.2;sfx.horn();
+function lane(d){if(!s.run||s.paused)return;const was=s.lane;s.lane=Math.max(0,Math.min(2,s.lane+d));if(s.lane!==was){tutDone('lane');if(s.tut&&s.tut.type==='horn')hideTut()}}
+function jump(){if(!s.run||s.paused)return;tutDone('jump');if(s.py<=.001){s.duck=0;s.vy=9.6;s.py=.001;s.jbuf=0}else s.jbuf=.18}
+function duck(){if(!s.run||s.paused)return;tutDone('duck');if(s.py>.01)s.vy=-14;s.duck=.75}
+function horn(){if(!s.run||s.paused||s.hornCd>0)return;tutDone('horn');s.hornCd=1.2;sfx.horn();
   for(const o of objs)if(o.K.horn&&!o.safe&&!o.dead&&o.z>-48&&o.z<2&&Math.abs(o.g.position.x-s.px)<1.3){o.yield=true;o.safe=true;ev('horn')}}
 let flT=0;function flash(t,d=.9){const f=$('flash');f.textContent=t;f.classList.add('on');clearTimeout(flT);flT=setTimeout(()=>f.classList.remove('on'),d*1000)}
 
@@ -688,7 +790,7 @@ function update(dt){
   const sp=Math.min(44,base()*s.mul);s.dist+=sp*dt;s.hornCd-=dt;s.comboT-=dt;if(s.comboT<=0)s.combo=0;{const d10=Math.floor(s.dist/10)*10;if(d10!==s.d10){s.d10=d10;ev('dist',d10)}}s.inv-=dt;
   if(s.turbo>0){s.turbo-=dt;if(s.turbo<=0){for(const o of objs)if(!o.dead&&o.z>-45)knock(o);s.inv=1.5}}
   s.next-=sp*dt;if(s.next<=0){if(s.dist>=s.nextE&&spawnEvent(Z0)){s.nextE=s.dist+rnd(600,900);s.next+=gap()*1.8}else{spawnRow(Z0);s.next+=gap()}}
-  {const zn=zoneOf(s.dist);if(zn!==s.zone){s.zone=zn;flash(`— ${ZONES[zn].n} —`,1.8);ev('zone',Math.floor(s.dist/1000))}}
+  {const zn=zoneOf(s.dist);if(zn!==s.zone){s.zone=zn;zoneBanner(ZONES[zn].n);ev('zone',Math.floor(s.dist/1000))}}
   s.spd=sp;
   // 玩家
   const tx=LX[s.lane];s.px+=(tx-s.px)*Math.min(1,dt*(env.rain>.5?9:12));
@@ -763,12 +865,12 @@ function hud(sp=base()){const h=[Math.floor(s.dist),score(),Math.round(Math.min(
   $('combo').hidden=s.combo<2;$('combo').textContent='x'+s.combo+' 連擊';
   $('score').textContent=score();$('kmh').textContent=Math.round(Math.min(150,sp*2.6+8));$('boba').textContent=s.boba;
   $('shield').hidden=!s.shield;$('turbo').hidden=s.turbo<=0;$('turbo').textContent='衝刺 '+Math.ceil(Math.max(0,s.turbo))}
-function over(name){s.run=false;s.over=true;const sc=score();let nb=false;
+function over(name){hideTut();s.run=false;s.over=true;const sc=score();let nb=false;
   if(sc>best){best=sc;nb=true;try{localStorage.setItem('moto-best',best)}catch(e){}}
-  $('best').textContent=best;
-  $('ovT').textContent=nb?`新紀錄 ${sc} 分！`:`${sc} 分`;
+  $('best').textContent=$('best2').textContent=best;
+  $('ovT').textContent='0 分';$('stamp').hidden=!nb;s.crash=0;s.crashDir=Math.random()<.5?-1:1;anim('whit');s.shake=Math.max(s.shake,.6);
   $('ovP').textContent=`撞到${name}・${Math.floor(s.dist)} 公尺・好險 ${s.nears} 次`;
-  msSave();renderMs();$('go').textContent='再騎一次';setTimeout(()=>{$('ov').hidden=false;$('go').focus()},500)}
+  msSave();renderMs();$('go').textContent='再騎一次';setTimeout(()=>{$('ov').hidden=false;$('go').focus();countUp($('ovT'),sc,'',' 分')},950)}
 
 // ---------- 鏡頭與迴圈 ----------
 let fovB=62;
@@ -776,23 +878,31 @@ function fit(){const w=scr.clientWidth,h=scr.clientHeight;ren.setSize(w,h,false)
 const ro=new ResizeObserver(fit);ro.observe(scr);fit();
 let last=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-  if(s.run&&!s.paused)update(dt);
+  s.ts=(s.ts||1)+(((s.tut?.28:1))-(s.ts||1))*Math.min(1,dt*8);
+  if(s.run&&!s.paused){update(dt*s.ts);if(s.run)tutStep(s.spd||20)}
+  fpsStep(dt);
   envStep(dt);rainStep(dt);musicTick(s.run&&!s.paused?s.musicV||0:0);bgmTick(s.run&&!s.paused,(s.musicV||0)>.003);ambTick(dt,s.run&&!s.paused);
   s.shake=Math.max(0,(s.shake||0)-dt);const k=s.shake*.6;
   sun.position.set(s.px-10,24,10);sun.target.position.set(s.px,0,-16);
-  cam.position.set(s.px*.55+rnd(-k,k),2.9+s.py*.35+rnd(-k,k),6.2);cam.lookAt(s.px*.55,.9+s.py*.2,-9);
+  tT+=dt;camB+=((title?0:1)-camB)*Math.min(1,dt*2.2);const e=camB*camB*(3-2*camB);
+  const tx=Math.sin(tT*.35)*3.4,tz=4.6+Math.cos(tT*.35)*.8;
+  cam.position.set(tx+(s.px*.55-tx)*e+rnd(-k,k),2.1+(.8+s.py*.35)*e+rnd(-k,k),tz+(6.2-tz)*e);
+  cam.lookAt(s.px*.55*e,1.1+(-.2+s.py*.2)*e,-1.5-7.5*e);
+  if(s.over&&s.crash<1){s.crash=Math.min(1,s.crash+dt*1.6);const c=s.crash;P.rotation.z=s.crashDir*c*1.6;P.rotation.x=-c*.6;P.position.y=Math.sin(c*Math.PI)*.9;P.position.z=c*1.2}
   const f=fovB+(s.mul-1)*14;if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}
   ren.render(scene,cam)}
 
 function start(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();
   for(const m of ms.cur)if(MDEF[m.id].run&&!m.done)m.p=0;
-  reset();s.run=true;renderMs();$('ov').hidden=true;$('pause').textContent='暫停';grabFocus();
+  reset();s.run=true;renderMs();$('ov').hidden=true;$('tap').hidden=true;hideTut();
+  if(title){title=false;$('scr').classList.remove('title')}$('burst').textContent='出發！';anim('burst');$('pause').textContent='暫停';grabFocus();
   // 桌機上開跑 4 秒都沒收到按鍵，就提示先點畫面
   if(matchMedia('(hover:hover)').matches){keyUsed=false;setTimeout(()=>{if(s.run&&!keyUsed)flash('先點一下畫面再用鍵盤',2.5)},4000)}}
 function togglePause(){if(!s.run)return;s.paused=!s.paused;$('pause').textContent=s.paused?'繼續':'暫停';
   if(s.paused){$('ovT').textContent='暫停中';$('ovP').textContent='';$('go').textContent='繼續'}
   $('ov').hidden=!s.paused}
-$('go').addEventListener('click',()=>{if(s.paused)togglePause();else start()});
+$('go').addEventListener('click',()=>{if(s.paused)togglePause();else if(s.over)irisRestart();else start()});
+$('tap').addEventListener('pointerdown',e=>{e.preventDefault();start()});
 $('pause').addEventListener('click',togglePause);
 $('mute').addEventListener('click',()=>setBgm(!bg.on));
 {const standalone=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -806,7 +916,7 @@ const code=e=>(CODES.has(e.code)?e.code:'')||KEYK[(e.key||'').toLowerCase()]||KE
 let keyUsed=false;
 function onKey(e){const c=code(e);if(!c)return;keyUsed=true;
   if(c==='KeyM'&&!e.repeat){setBgm(!bg.on);return}
-  if(!s.run&&!s.paused){if((c==='Enter'||c==='Space')&&!$('go').disabled&&!$('ov').hidden){e.preventDefault();start()}return}
+  if(!s.run&&!s.paused){if(!$('tap').hidden&&c!=='KeyP'&&c!=='Escape'){e.preventDefault();start();return}if((c==='Enter'||c==='Space')&&!$('go').disabled&&!$('ov').hidden){e.preventDefault();s.over?irisRestart():start()}return}
   const map={ArrowLeft:()=>lane(-1),KeyA:()=>lane(-1),ArrowRight:()=>lane(1),KeyD:()=>lane(1),ArrowUp:jump,KeyW:jump,ArrowDown:duck,KeyS:duck,Space:horn,KeyH:horn};
   e.preventDefault();
   if(map[c]){if(!e.repeat)map[c]()}
@@ -828,11 +938,15 @@ const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault(
 hold($('bG'),()=>s.gas=true,()=>s.gas=false);hold($('bB'),()=>s.brake=true,()=>s.brake=false);hold($('bH'),horn);
 addEventListener('blur',()=>{s.gas=s.brake=false;if(s.run&&!s.paused)togglePause()});
 
-reset();requestAnimationFrame(loop);
-$('ovT').textContent='準備上路';$('ovP').textContent=matchMedia('(hover:none)').matches?'左右滑換道・上滑跳・下滑壓低':'';renderMs();$('go').disabled=false;
+reset();applyQ();requestAnimationFrame(loop);
+$('ovT').textContent='準備上路';renderMs();$('go').disabled=false;
+$('tapgo').textContent=touch?'點一下開始':'點一下或按空白鍵開始';
+$('scr').classList.add('title');
+$('lbar').style.width='100%';setTimeout(()=>{$('load').hidden=true;$('tap').hidden=false},250);
 }
+const $l=id=>document.getElementById(id);
 const fontsReady=document.fonts?Promise.race([Promise.all([document.fonts.load('64px "DotGothic16"','機車優先檳榔鹹酥雞待轉臨檢清潔隊'),document.fonts.load('900 64px "Noto Sans TC"','機車')]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
-fontsReady.then(boot,boot);
+fontsReady.then(()=>{$l('lbar').style.width='85%';$l('ltxt').textContent='建立街景…';setTimeout(boot,30)},boot);
 }
 </script>
 </body>

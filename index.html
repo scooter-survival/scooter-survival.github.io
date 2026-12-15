@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>機車道生存戰</title>
 <meta name="claude:search" content="一款台灣街頭的 3D 機車跑酷遊戲，鏡頭在騎士背後，像 Subway Surfers 一樣在三條車道間左右切換。左邊是汽車、卡車、公車，中間機車道有慢吞吞的機車，右邊有違停車輛、突然打開的車門和行人。可以跳躍、壓低、加速、煞車、按喇叭，沿路收集珍奶、雞排、安全帽和汽油。畫面是方塊玩具風格、粉嫩糖果配色，介面是厚厚的彩色方塊按鈕，類似 Crossy Road。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#dff4ef,#1e2142);--ink:light-dark(#3a3448,#f4f0fa);--pink:#f4919d;--rose:#e85a6a;--yel:#f6c454;--blue:#5aaee8;--mint:#8ee0c6;--mute:light-dark(#6d6880,#b8b2cc);--card:light-dark(#fffdf6,#2c2f58);--edge:#3a3448}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DotGothic16","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;height:100svh;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:16px/1.55 "DotGothic16","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(14px,3vw,36px) max(4vw,10px);max-width:1180px;margin:0 auto}
 h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0;text-wrap:balance;text-shadow:0 3px 0 var(--pink)}
 p{margin:0}
@@ -30,15 +30,10 @@ button.b{background:var(--blue);color:#fff;text-shadow:0 2px 0 #0003}
 </style>
 </head>
 <body>
-<div class="band">
 <style>
-.top{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.sub{color:var(--mute)}
-.best{white-space:nowrap;background:var(--card);border:3px solid var(--edge);border-radius:12px;padding:6px 12px;box-shadow:0 4px 0 var(--edge)}.best small{color:var(--mute);margin-right:6px}
-.frame{background:var(--blue);border:4px solid var(--edge);border-radius:22px;padding:clamp(6px,1vw,10px);box-shadow:0 8px 0 var(--edge)}
-.scr{position:relative;height:min(80svh,620px);min-height:420px;border-radius:14px;overflow:hidden;background:#9fdcea;border:3px solid var(--edge)}
+.scr{position:fixed;inset:0;overflow:hidden;background:#9fdcea}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.hud{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
 /* 像素描邊字 */
 .sc b,.pop{text-shadow:3px 0 #3a3448,-3px 0 #3a3448,0 3px #3a3448,0 -3px #3a3448,3px 3px #3a3448,-3px 3px #3a3448,3px -3px #3a3448,-3px -3px #3a3448,0 6px #3a344866}
 .sc{color:#fff;line-height:1}
@@ -71,79 +66,56 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .msl .bar i{display:block;height:100%;background:var(--pink)}
 .msl .m.ok{opacity:.6}
 #go{min-height:56px;font-size:22px;padding:0 44px}
-.pad{position:absolute;left:8px;right:8px;bottom:12px;display:none;gap:8px}
+.pad{position:absolute;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:none;gap:8px}
 .pad button{flex:1;min-height:60px;font-size:18px;background:#fffdf6;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad .h{background:var(--yel)}.pad .g{background:var(--rose);color:#fff}
 @media (hover:none){.pad{display:flex}.flash{bottom:86px}.pop{bottom:122px}}
-.tip{color:var(--mute);font-size:14px;margin-top:14px}
+/* 右上角的小方塊按鈕（聲音、暫停） */
+.hb{display:flex;gap:6px;pointer-events:auto}
+.hb button{min-height:40px;padding:0 12px;font-size:15px;box-shadow:0 4px 0 var(--edge)}
+/* 開始畫面的遊戲標題 */
+.logo{margin:0 0 4px;font-size:clamp(30px,7vw,44px);line-height:1.05;color:#fff;text-shadow:3px 0 #3a3448,-3px 0 #3a3448,0 3px #3a3448,0 -3px #3a3448,3px 3px #3a3448,-3px 3px #3a3448,3px -3px #3a3448,-3px -3px #3a3448,0 7px var(--rose)}
+.bestl{display:inline-block;margin:6px 0 12px;font-size:14px;background:var(--yel);color:#3a3448;border:3px solid #3a3448;border-radius:10px;padding:2px 10px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* 玩法說明：在卡片裡展開 */
+.help{text-align:left;max-height:46svh;overflow:auto;margin:0 0 16px;padding-right:4px;display:grid;gap:10px;font-size:14px}
+.help[hidden]{display:none}
+.help h4{margin:4px 0 0;font-size:16px;color:var(--rose)}
+.help p{color:var(--ink);margin:0}.help b{color:var(--blue)}
 </style>
-<div class="top">
-  <div><h1>機車道生存戰</h1><p class="sub">在台灣車陣裡左閃右閃，撐越久分數越高。</p></div>
-  <div style="display:flex;gap:10px;align-items:center"><span class="best"><small>最佳</small><span id="best">0</span> 分</span><button class="b" id="mute">聲音 開</button><button class="b" id="pause">暫停</button></div>
-</div>
-<div class="frame">
-  <div class="scr" id="scr">
-    <canvas id="c" aria-label="遊戲畫面"></canvas>
-    <div class="hud">
-      <div class="sc"><b id="score">0</b><span id="mult">x1</span><small id="next"></small><small id="msb"></small></div>
-      <div class="rt"><span class="pill y">珍奶 <b id="boba">0</b>　雞排 <b id="chick">0</b></span><span class="pill"><b id="kmh">0</b> km/h</span>
-        <span class="pill y" id="shield" hidden>安全帽</span><span class="pill r" id="turbo" hidden>衝刺</span><span class="pill r" id="combo" hidden>x2 連擊</span></div>
-    </div>
-    <div class="flash" id="flash"></div>
-    <div class="pop" id="pop"></div>
-    <div class="pad"><button id="bB">煞車</button><button class="h" id="bH">叭！</button><button class="g" id="bG">油門</button></div>
-    <div class="ov" id="ov"><div>
-      <h2 id="ovT">載入中…</h2>
-      <p id="ovP"></p>
-      <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>音樂／環境音開關</span><b>P</b><span>暫停</span></div>
-      <div class="msl" id="msOv"></div>
-      <button id="go" disabled>出發</button>
-    </div></div>
+<div class="scr" id="scr">
+  <canvas id="c" aria-label="遊戲畫面"></canvas>
+  <div class="hud">
+    <div class="sc"><b id="score">0</b><span id="mult">x1</span><small id="next"></small><small id="msb"></small></div>
+    <div class="rt"><div class="hb"><button class="b" id="mute">聲音 開</button><button class="b" id="pause">暫停</button></div>
+      <span class="pill y">珍奶 <b id="boba">0</b>　雞排 <b id="chick">0</b></span><span class="pill"><b id="kmh">0</b> km/h</span>
+      <span class="pill y" id="shield" hidden>安全帽</span><span class="pill r" id="turbo" hidden>衝刺</span><span class="pill r" id="combo" hidden>x2 連擊</span></div>
   </div>
-</div>
-<p class="tip">電腦用鍵盤、手機用滑動加按鈕。切到別的視窗會自動暫停。</p>
-</div>
-
-<div class="band">
-<style>
-.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--edge);border-radius:14px;overflow:hidden;background:#8a8ca6;color:#fff;box-shadow:0 6px 0 var(--edge)}
-.lanes div{padding:14px 14px 16px;border-left:3px dashed #f7f5ef}
-.lanes div:first-child{border-left:0}
-.lanes b{display:block;font-size:18px;margin-bottom:4px;color:#fff3b0}
-.lanes span{font-size:15px}
-.lanes .m{background:#9597b0}
-@media(max-width:600px){.lanes{grid-template-columns:1fr}.lanes div{border-left:0;border-top:3px dashed #f7f5ef}.lanes div:first-child{border-top:0}}
-h3{font-size:22px;margin:30px 0 12px;line-height:1.2}
-.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
-.items div{background:var(--card);border:3px solid var(--edge);border-radius:12px;padding:10px 12px;box-shadow:0 4px 0 var(--edge)}
-.items b{display:block;color:var(--rose)}.items span{color:var(--mute);font-size:15px}
-</style>
-<h3 style="margin-top:0">三條車道，三種麻煩</h3>
-<div class="lanes">
-  <div><b>左：汽車道</b><span>汽車、卡車、公車。體積大，只能換道閃開。</span></div>
-  <div class="m"><b>中：機車道</b><span>龜速機車擋路，按喇叭牠會靠邊。偶爾有三角錐、沒蓋的人孔（黃黑圓框）要跳，施工布條要壓低。</span></div>
-  <div><b>右：路邊</b><span>違停汽機車、突然打開的車門、衝出來的行人。按喇叭行人會退回人行道；車門開了可以煞車等它關上。</span></div>
-</div>
-<h3>怎麼拿高分</h3>
-<div class="items">
-  <div><b>好險閃過</b><span>車子快撞上時才換道閃開，就算「好險」，加分又累積連擊，連擊越高加越多。</span></div>
-  <div><b>飛越、鑽過</b><span>跳過三角錐、人孔、違停機車，或壓低鑽過施工布條，一樣算連擊。</span></div>
-  <div><b>三個任務</b><span>隨時有三個小任務，全部完成後分數倍率永久 +1，接著換新任務。進度會存在這台裝置的瀏覽器裡。</span></div>
-</div>
-<h3>越騎越遠會看到什麼</h3>
-<div class="items">
-  <div><b>每 1 公里換場景</b><span>白天街道 → 下雨天（路滑、雨衣騎士）→ 夜市（攤販佔道、人潮）→ 廟口遶境（神轎、陣頭、鞭炮），之後再循環。</span></div>
-  <div><b>紅燈路口（2 公里後）</b><span>橫向車流一直開過來，看準空檔再衝，或先煞車等一下。右邊有待轉區的機車。</span></div>
-  <div><b>警察臨檢（2.5 公里後）</b><span>只剩一條道能過，經過時要按住煞車，沒減速會被開罰單扣分。</span></div>
-  <div><b>垃圾車（3 公里後）</b><span>聽到音樂就是垃圾車來了，對面會有人提著垃圾衝過馬路。</span></div>
-</div>
-<h3>沿路收集</h3>
-<div class="items">
-  <div><b>珍奶 +10 分</b><span>最常見，一排一排出現。</span></div>
-  <div><b>雞排 +30 分</b><span>比較少見，看到就去拿。</span></div>
-  <div><b>安全帽</b><span>護體一次，撞到東西不會結束。</span></div>
-  <div><b>汽油</b><span>5 秒高速衝刺，撞到的東西會被彈飛。</span></div>
-</div>
+  <div class="flash" id="flash"></div>
+  <div class="pop" id="pop"></div>
+  <div class="pad"><button id="bB">煞車</button><button class="h" id="bH">叭！</button><button class="g" id="bG">油門</button></div>
+  <div class="ov" id="ov"><div>
+    <h1 class="logo">機車道生存戰</h1>
+    <span class="bestl">最佳 <span id="best">0</span> 分</span>
+    <h2 id="ovT">載入中…</h2>
+    <p id="ovP"></p>
+    <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>聲音開關</span><b>P</b><span>暫停</span></div>
+    <div class="msl" id="msOv"></div>
+    <div class="help" id="help" hidden>
+      <h4>三條車道</h4>
+      <p><b>左：汽車道</b>　汽車、卡車、公車，只能換道閃開。</p>
+      <p><b>中：機車道</b>　龜速機車按喇叭會靠邊；三角錐、沒蓋的人孔要跳，施工布條要壓低。</p>
+      <p><b>右：路邊</b>　違停、突然開的車門、衝出來的行人；車門開了可以煞車等它關上。</p>
+      <h4>怎麼拿高分</h4>
+      <p><b>好險閃過</b>　快撞上才換道閃開，加分又累積連擊。跳過、鑽過障礙也算。</p>
+      <p><b>三個任務</b>　全部完成後分數倍率永久 +1。</p>
+      <h4>越騎越遠</h4>
+      <p>每 1 公里換場景：白天 → 下雨 → 夜市 → 廟口遶境。2 公里後會有紅燈路口、警察臨檢（要煞車減速）、垃圾車。</p>
+      <h4>沿路收集</h4>
+      <p><b>珍奶</b> +10　<b>雞排</b> +30　<b>安全帽</b> 擋一次撞擊　<b>汽油</b> 5 秒衝刺</p>
+    </div>
+    <div class="btns"><button class="b" id="howto">玩法</button><button id="go" disabled>出發</button></div>
+  </div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -811,7 +783,8 @@ function togglePause(){if(!s.run)return;s.paused=!s.paused;$('pause').textConten
   $('ov').hidden=!s.paused}
 $('go').addEventListener('click',()=>{if(s.paused)togglePause();else start()});
 $('pause').addEventListener('click',togglePause);
-$('mute').addEventListener('click',()=>setBgm(!bg.on));setBgm(bg.on);
+$('mute').addEventListener('click',()=>setBgm(!bg.on));
+$('howto').addEventListener('click',()=>{const hp=$('help'),open=hp.hidden;hp.hidden=!open;$('msOv').hidden=open;$('howto').textContent=open?'任務':'玩法'});setBgm(bg.on);
 // 鍵盤：同時認 e.code、e.key 和舊的 keyCode，注音輸入法開著也能用
 const KEYC={37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',32:'Space',13:'Enter',27:'Escape',65:'KeyA',68:'KeyD',87:'KeyW',83:'KeyS',88:'KeyX',90:'KeyZ',72:'KeyH',80:'KeyP',77:'KeyM'};
 const KEYK={arrowleft:'ArrowLeft',arrowright:'ArrowRight',arrowup:'ArrowUp',arrowdown:'ArrowDown',' ':'Space',enter:'Enter',escape:'Escape',a:'KeyA',d:'KeyD',w:'KeyW',s:'KeyS',x:'KeyX',z:'KeyZ',h:'KeyH',p:'KeyP',m:'KeyM'};

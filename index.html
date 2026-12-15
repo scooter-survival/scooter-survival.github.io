@@ -630,8 +630,9 @@ let objs=[],items=[],s={};
 function clear(){for(const o of objs)world.remove(o.g);for(const i of items)world.remove(i.g);objs=[];items=[]}
 function reset(){clear();
   s={run:false,over:false,paused:false,dist:0,pts:0,boba:0,lane:1,px:0,py:0,vy:0,duck:0,mul:1,shield:0,mag:0,revUsed:false,dbl:false,turbo:0,inv:0,hornCd:0,combo:0,comboT:0,maxCombo:0,nears:0,gas:false,brake:false,shake:0,t:0,next:0,chick:0,zone:0,nextE:2000,lastE:'',spd:0};
-  let z=-65,last=z;for(;z>=Z0;z-=gap()){spawnRow(z);last=z}
-  s.next=Math.max(1,Z0-last+gap());
+  if(tutLeft()){spawnTut(-75);for(let i=0;i<5;i++)addItem('boba',1,-30-i*3);s.next=Math.max(1,Z0+75+TGAP)}
+  else{let z=-65,last=z;for(;z>=Z0;z-=gap()){spawnRow(z);last=z}
+  s.next=Math.max(1,Z0-last+gap())}
   P.position.set(0,0,0);P.rotation.set(0,0,0);P.visible=true;envStep(0,true);hud()}
 const base=()=>20+12*(1-Math.exp(-s.dist/2000)); // 前面加速明顯，後面越來越緩，上限約 32
 const gap=()=>base()*Math.max(1.35,3.2-s.dist/900)*(zoneOf(s.dist+150)===1?1.25:1); // 雨天間隔再拉長
@@ -904,12 +905,18 @@ function shopAct(){if(shopTab==='u'){const it=upInfo(UPS.find(x=>x.id===(prev??'
   shop[shopTab]=id;shopSave();renderShop();preview()}
 
 // ---------- 遊戲內教學 ----------
-// 第一次遇到某種障礙時：時間放慢、跳出提示；做對動作就記住，以後不再提示
+// 障礙快到時：時間放慢、跳出提示；做對動作就記住，以後不再提示
 let tut={};try{tut=JSON.parse(localStorage.getItem('moto-tut'))||{}}catch(e){}
 const TUTX={lane:touch?'← 左右滑動，換車道閃開 →':'按 ← → 換車道閃開',jump:touch?'往上滑，跳過去！':'按 ↑ 跳過去！',
   duck:touch?'往下滑，壓低鑽過去！':'按 ↓ 壓低鑽過去！',horn:touch?'按「叭！」叫它讓開，或換車道':'按空白鍵按喇叭叫它讓開，或換車道'};
+// 第一次玩：開頭依序安排四種障礙（換道→跳→壓低→喇叭），沒做對就再來一次，全部學會後才開始正常出障礙
+const TSEQ=['lane','jump','duck','horn'],TGAP=50,tutLeft=()=>TSEQ.find(t=>!tut[t]);
+function spawnTut(zb){const t=tutLeft(),L=s.lane;
+  if(t==='lane')addObj('barrier',L,zb);else if(t==='jump')for(const l of[0,1,2])addObj('cone',l,zb);
+  else if(t==='duck')for(const l of[0,1,2])addObj('banner',l,zb);else addObj('slow',L,zb);
+  for(let i=0;i<4;i++)addItem('boba',L,zb+14+i*3)}
 function hideTut(){s.tut=null;$('tut').hidden=true}
-function tutDone(type){if(!s.tut||s.tut.type!==type)return;tut[type]=1;try{localStorage.setItem('moto-tut',JSON.stringify(tut))}catch(e){}hideTut();pop('做得好！')}
+function tutDone(type){if(!s.tut||s.tut.type!==type)return;tut[type]=1;try{localStorage.setItem('moto-tut',JSON.stringify(tut))}catch(e){}hideTut();pop(tutLeft()?'做得好！':'教學完成！開始囉');if(!tutLeft())s.next=Math.min(s.next,40)}
 function tutStep(sp){
   if(s.tut){const o=s.tut.o;if(o.dead||o.safe||o.passed||o.z-o.K.d/2>-.2||(s.tut.type!=='lane'&&Math.abs(o.x-LX[s.lane])>=o.K.w/2+.3))hideTut();return}
   if(tut.lane&&tut.jump&&tut.duck&&tut.horn)return;
@@ -934,7 +941,7 @@ function fpsStep(rawDt){if(!s.run||s.paused||s.t<1.5||Q===0){fps.t=fps.n=fps.sum
     if(avg>1/42){Q--;try{localStorage.setItem('moto-q',Q)}catch(e){}applyQ()}}}
 
 // ---------- 操作 ----------
-function lane(d){if(!s.run||s.paused)return;const was=s.lane;s.lane=Math.max(0,Math.min(2,s.lane+d));if(s.lane!==was){tutDone('lane');if(s.tut&&s.tut.type==='horn')hideTut()}}
+function lane(d){if(!s.run||s.paused)return;const was=s.lane;s.lane=Math.max(0,Math.min(2,s.lane+d));if(s.lane!==was){tutDone('lane');tutDone('horn')}}
 function jump(){if(!s.run||s.paused)return;tutDone('jump');if(s.py<=.001){s.duck=0;s.vy=9.6;s.py=.001;s.jbuf=0}else s.jbuf=.18}
 function duck(){if(!s.run||s.paused)return;tutDone('duck');if(s.py>.01)s.vy=-14;s.duck=.75}
 function horn(){if(!s.run||s.paused||s.hornCd>0)return;tutDone('horn');s.hornCd=1.2;sfx.horn();
@@ -946,7 +953,7 @@ function update(dt){
   s.t+=dt;const tm=s.turbo>0?1.6:s.gas?1.35:s.brake?.5:1;s.mul+=(tm-s.mul)*Math.min(1,dt*3);
   const sp=Math.min(44,base()*s.mul);s.dist+=sp*dt;s.hornCd-=dt;s.comboT-=dt;if(s.comboT<=0)s.combo=0;{const d10=Math.floor(s.dist/10)*10;if(d10!==s.d10){s.d10=d10;ev('dist',d10)}}s.inv-=dt;if(s.mag>0)s.mag-=dt;
   if(s.turbo>0){s.turbo-=dt;if(s.turbo<=0){for(const o of objs)if(!o.dead&&o.z>-45)knock(o);s.inv=1.5}}
-  s.next-=sp*dt;if(s.next<=0){if(s.dist>=s.nextE&&spawnEvent(Z0)){s.nextE=s.dist+rnd(600,900);s.next+=gap()*1.8}else{spawnRow(Z0);s.next+=gap()}}
+  s.next-=sp*dt;if(s.next<=0){if(tutLeft()){spawnTut(Z0);s.next+=TGAP}else if(s.dist>=s.nextE&&spawnEvent(Z0)){s.nextE=s.dist+rnd(600,900);s.next+=gap()*1.8}else{spawnRow(Z0);s.next+=gap()}}
   {const zn=zoneOf(s.dist);if(zn!==s.zone){s.zone=zn;ev('zone',Math.floor(s.dist/1000))}}
   s.spd=sp;
   // 玩家

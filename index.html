@@ -945,7 +945,7 @@ function update(dt){
   const sp=Math.min(44,base()*s.mul);s.dist+=sp*dt;s.hornCd-=dt;s.comboT-=dt;if(s.comboT<=0)s.combo=0;{const d10=Math.floor(s.dist/10)*10;if(d10!==s.d10){s.d10=d10;ev('dist',d10)}}s.inv-=dt;if(s.mag>0)s.mag-=dt;
   if(s.turbo>0){s.turbo-=dt;if(s.turbo<=0){for(const o of objs)if(!o.dead&&o.z>-45)knock(o);s.inv=1.5}}
   s.next-=sp*dt;if(s.next<=0){if(s.dist>=s.nextE&&spawnEvent(Z0)){s.nextE=s.dist+rnd(600,900);s.next+=gap()*1.8}else{spawnRow(Z0);s.next+=gap()}}
-  {const zn=zoneOf(s.dist);if(zn!==s.zone){s.zone=zn;zoneBanner(ZONES[zn].n);ev('zone',Math.floor(s.dist/1000))}}
+  {const zn=zoneOf(s.dist);if(zn!==s.zone){s.zone=zn;ev('zone',Math.floor(s.dist/1000))}}
   s.spd=sp;
   // 玩家
   const tx=LX[s.lane];s.px+=(tx-s.px)*Math.min(1,dt*(env.rain>.5?9:12));

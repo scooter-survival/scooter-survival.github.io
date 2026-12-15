@@ -162,6 +162,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .it.sel{background:#fff3c4;outline:3px solid var(--rose);outline-offset:-1px}
 #sact:disabled{background:#d8d6e0;color:#6d6880;cursor:default}
 .a2hs{margin:14px 0 0;font-size:13px;color:var(--mute)}.a2hs[hidden]{display:none}
+.rev,.ad{position:absolute;inset:0;display:grid;place-items:center;background:#1e214299;z-index:30;padding:16px}
+.rev>div{background:var(--card);color:var(--ink);border:4px solid #3a3448;border-radius:18px;box-shadow:0 8px 0 #3a3448;padding:18px;width:min(100%,380px);text-align:center;animation:cardup .35s cubic-bezier(.3,1.5,.5,1) both}
+.rev h2{margin:0 0 4px;color:var(--rose)}.rcd{font-size:56px;color:var(--yel);text-shadow:3px 0 #3a3448,-3px 0 #3a3448,0 3px #3a3448,0 -3px #3a3448;margin-bottom:10px}
+.rno{margin-top:10px;min-height:38px;font-size:14px;background:#fffdf6}
+button.g2{background:var(--mint)}
+.ad{background:#111;color:#fff;z-index:40}.ad>div{display:flex;flex-direction:column;align-items:center;gap:12px}.ad small{opacity:.7}.ad b{font-size:64px}
 .help h4{margin:4px 0 0;font-size:16px;color:var(--rose)}
 .help p{color:var(--ink);margin:0}.help b{color:var(--blue)}
 </style>
@@ -171,7 +177,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="sc"><b id="score">0</b><span id="mult">x1</span><small id="next"></small><small id="msb"></small></div>
     <div class="rt"><div class="hb"><button class="b" id="mute">聲音 開</button><button class="b" id="pause">暫停</button></div>
       <span class="pill y">珍奶 <b id="boba">0</b>　雞排 <b id="chick">0</b></span><span class="pill"><b id="kmh">0</b> km/h</span>
-      <span class="pill y" id="shield" hidden>安全帽</span><span class="pill r" id="turbo" hidden>衝刺</span><span class="pill r" id="combo" hidden>x2 連擊</span></div>
+      <span class="pill y" id="shield" hidden>安全帽</span><span class="pill y" id="magp" hidden>磁鐵</span><span class="pill r" id="turbo" hidden>衝刺</span><span class="pill r" id="combo" hidden>x2 連擊</span></div>
   </div>
   <div class="flash" id="flash"></div>
   <div class="pop" id="pop"></div>
@@ -183,13 +189,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="iris" id="iris"></div>
   <div class="tap" id="tap" hidden><div>
     <h1 class="logo">機車道生存戰</h1>
-    <span class="bestl">最佳 <span id="best2">0</span> 分　珍奶 <span id="wal2">0</span> 杯</span>
+    <span class="bestl">最佳 <span id="best2">0</span> 分　珍奶 <span id="wal2">0</span> 杯　雞排 <span id="cwal2">0</span> 塊</span>
     <p class="tapgo" id="tapgo">點一下開始</p>
-    <button class="shopc" id="shopT"><span>珍奶商店</span><small>珍奶 <span id="wal3">0</span> 杯</small><i class="badge" id="badge" hidden>!</i></button>
+    <button class="shopc" id="shopT"><span>珍奶商店</span><small>珍奶 <span id="wal3">0</span>・雞排 <span id="cwal3">0</span></small><i class="badge" id="badge" hidden>!</i></button>
   </div></div>
+  <div class="rev" id="rev" hidden><div>
+    <h2>要復活嗎？</h2><div class="rcd" id="rcd">5</div>
+    <div class="btns"><button class="g2" id="revA">看廣告復活</button><button id="revC">花 5 塊雞排復活</button></div>
+    <button class="b rno" id="revN">不用了</button>
+  </div></div>
+  <div class="ad" id="ad" hidden><div><small>廣告（測試畫面，之後換成真的廣告）</small><b id="adt">3</b></div></div>
   <div class="shop" id="shop" hidden><div>
-    <div class="shd"><b>珍奶商店</b><span class="wal">珍奶 <span id="swal">0</span> 杯</span></div>
-    <div class="tabs"><button id="tabR" class="on">騎士</button><button id="tabB">機車</button></div>
+    <div class="shd"><b>珍奶商店</b><span class="wal">珍奶 <span id="swal">0</span> 杯　雞排 <span id="cwal">0</span> 塊</span></div>
+    <div class="tabs"><button id="tabR" class="on">騎士</button><button id="tabB">機車</button><button id="tabU">雞排道具</button></div>
     <div class="sgrid" id="sgrid"></div>
     <div class="btns"><button class="b" id="sclose">完成</button><button id="sact">使用中</button></div>
   </div></div>
@@ -213,8 +225,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <h4>越騎越遠</h4>
       <p>每 1 公里換場景：白天 → 下雨 → 夜市 → 廟口遶境。2 公里後會有紅燈路口、警察臨檢（要煞車減速）、垃圾車。</p>
       <h4>沿路收集</h4>
-      <p><b>珍奶</b> +10　<b>雞排</b> +30　<b>安全帽</b> 擋一次撞擊　<b>汽油</b> 5 秒衝刺</p>
+      <p><b>珍奶</b> 買造型　<b>雞排</b> 買道具升級、復活　<b>安全帽</b> 擋撞擊　<b>汽油</b> 衝刺</p>
     </div>
+    <div class="btns"><button class="g2" id="dbl" hidden>看廣告 珍奶 x2</button></div>
     <div class="btns"><button class="b" id="howto">玩法</button><button class="b" id="shopO" hidden>商店</button><button id="go" disabled>出發</button></div>
     <p class="a2hs" id="a2hs" hidden></p>
   </div></div>
@@ -447,7 +460,9 @@ function chicken(){const g=new T.Group(),c1=0xe8a440,c2=0xf6c45a,c3=0xc88030;
 function helmet(){const g=new T.Group();B(.62,.3,.62,PAL.yellow,0,0,0,g);B(.46,.16,.46,PAL.yellow,0,.22,0,g);B(.52,.1,.14,PAL.ink,0,-.08,-.34,g);B(.1,.06,.64,PAL.rose,0,.31,0,g);return g}
 const oilM=new T.MeshLambertMaterial({map:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#e85a6a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=FONT(44);g.textAlign='center';g.textBaseline='middle';g.fillText('油',w/2,h/2+3)},1)});
 function gas(){const g=new T.Group();B(.42,.52,.24,oilM,0,0,0,g);B(.1,.16,.1,PAL.ink,.12,.34,0,g);B(.24,.06,.06,PAL.ink,-.04,.29,0,g);return g}
-const ITEM={boba:{make:boba,pts:10},chick:{make:chicken,pts:30},helmet:{make:helmet,pts:20},gas:{make:gas,pts:20}};
+// 磁鐵：紅色 U 形，兩端銀色
+function magnet(){const g=new T.Group();B(.5,.14,.16,PAL.rose,0,-.22,0,g);for(const x of[-1,1]){B(.14,.38,.16,PAL.rose,x*.18,0,0,g);B(.14,.12,.16,0xe8e8f0,x*.18,.24,0,g)}return g}
+const ITEM={boba:{make:boba,pts:10},chick:{make:chicken,pts:30},helmet:{make:helmet,pts:20},gas:{make:gas,pts:20},mag:{make:magnet,pts:20}};
 
 // ---------- 障礙種類 ----------
 const KIND={
@@ -582,6 +597,7 @@ function buildPlayer(rid,bid){if(PM)P.remove(PM);const ro=RSTYLE[rid]||RSTYLE.de
 const RIDERS=[{id:'def',n:'原本騎士',p:0,d:'白色安全帽、橘色上衣'},{id:'courier',n:'深夜外送員',p:300,d:'粉紅外套、粉紅安全帽、粉紅保溫箱'},{id:'auntie',n:'紫紅羽絨大媽',p:400,d:'紫紅羽絨外套、燙捲頭髮、側背包'},{id:'uncle',n:'廟口阿伯',p:500,d:'白汗衫、藍白拖、斗笠、肩上毛巾'}];
 const BIKES=[{id:'def',n:'粉紅速克達',p:0,d:'陪你出道的第一台'},{id:'mobility',n:'阿伯代步車',p:400,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改裝運動版',p:600,d:'白黑車身、粉紅擋泥板'}];
 let shop={w:0,own:['r:def','b:def'],r:'def',b:'def'};try{const v=JSON.parse(localStorage.getItem('moto-shop'));if(v&&Array.isArray(v.own))shop=v}catch(e){}
+shop.c??=0;shop.up??={};shop.st??=0;
 const shopSave=()=>{try{localStorage.setItem('moto-shop',JSON.stringify(shop))}catch(e){}};
 let shopTab='r',prev=null,shopFrom='title';
 buildPlayer(shop.r,shop.b);
@@ -610,7 +626,7 @@ const sfx={whistle(){tone(2900,.12,'square',.05);tone(2600,.3,'square',.05,.15)}
 let objs=[],items=[],s={};
 function clear(){for(const o of objs)world.remove(o.g);for(const i of items)world.remove(i.g);objs=[];items=[]}
 function reset(){clear();
-  s={run:false,over:false,paused:false,dist:0,pts:0,boba:0,lane:1,px:0,py:0,vy:0,duck:0,mul:1,shield:false,turbo:0,inv:0,hornCd:0,combo:0,comboT:0,maxCombo:0,nears:0,gas:false,brake:false,shake:0,t:0,next:0,chick:0,zone:0,nextE:2000,lastE:'',spd:0};
+  s={run:false,over:false,paused:false,dist:0,pts:0,boba:0,lane:1,px:0,py:0,vy:0,duck:0,mul:1,shield:0,mag:0,revUsed:false,dbl:false,turbo:0,inv:0,hornCd:0,combo:0,comboT:0,maxCombo:0,nears:0,gas:false,brake:false,shake:0,t:0,next:0,chick:0,zone:0,nextE:2000,lastE:'',spd:0};
   let z=-65,last=z;for(;z>=Z0;z-=gap()){spawnRow(z);last=z}
   s.next=Math.max(1,Z0-last+gap());
   P.position.set(0,0,0);P.rotation.set(0,0,0);P.visible=true;envStep(0,true);hud()}
@@ -635,7 +651,7 @@ function spawnRow(zb){
   let clean=free.slice();const ex=['cone','hole','banner'].filter(ok);
   if(ex.length&&free.length>1&&Math.random()<ramp((d-300)/2000)*.35){const l=free.find(x=>!(door&&x===0));addObj(pick(ex),l,zb);clean=clean.filter(x=>x!==l)}
   const il=pick(clean),r=Math.random();
-  if(r<.05)addItem('helmet',il,zb-9);else if(r<.08)addItem('gas',il,zb-9);else if(r<.18)addItem('chick',il,zb-9);
+  if(r<.05)addItem('helmet',il,zb-9);else if(r<.08)addItem('gas',il,zb-9);else if(shop.up.mag&&r<.105)addItem('mag',il,zb-9);else if(r<.18)addItem('chick',il,zb-9);
   else if(r<.78)for(let i=0;i<5;i++)addItem('boba',il,zb-5-i*3)}
 
 // ---------- 任務 ----------
@@ -732,7 +748,7 @@ function customStep(o,dt){
       if(o.done||s.inv>0)continue;
       if(Math.abs(c.x-s.px)<c.hl+.3&&Math.abs(o.z+c.lz)<c.hw+.6&&s.py<1.6){
         if(s.turbo>0)continue;
-        if(s.shield){s.shield=false;s.inv=1.3;sfx.hit();s.shake=.35;pop('安全帽擋下了');continue}
+        if(s.shield){s.shield--;s.inv=1.3;sfx.hit();s.shake=.35;pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');continue}
         sfx.hit();s.shake=.5;over('橫向來車');return true}}
     if(!o.done&&o.z>4){o.done=1;s.pts+=100;pop('穿越路口 +100');ev('cross')}}
   else if(o.kn==='check'&&!o.done&&o.z>0){o.done=1;
@@ -849,11 +865,24 @@ function countUp(el,to,pre='',post=''){const t0=performance.now(),d=Math.min(120
 function irisRestart(){const i=$('iris');i.classList.remove('open');anim('iris','close');setTimeout(()=>{start();i.classList.remove('close');anim('iris','open')},380)}
 
 // 買得起、但還沒擁有的造型裡最便宜的一個
-function affordable(){const all=[...RIDERS.map(x=>({...x,k:'r:'+x.id})),...BIKES.map(x=>({...x,k:'b:'+x.id}))].filter(x=>x.p>0&&!shop.own.includes(x.k)&&x.p<=shop.w).sort((a,b)=>a.p-b.p);return all[0]||null}
-function updWallet(){$('wal2').textContent=$('wal3').textContent=$('swal').textContent=shop.w;const a=affordable();$('badge').hidden=!a;
-  $('shint').hidden=!a;$('shopO').classList.toggle('pulse',!!a);if(a)$('shint').textContent=`珍奶 ${shop.w} 杯，夠買「${a.n}」了！`}
+function affordable(){const all=[...RIDERS.map(x=>({...x,k:'r:'+x.id})),...BIKES.map(x=>({...x,k:'b:'+x.id}))].filter(x=>x.p>0&&!shop.own.includes(x.k)&&x.p<=shop.w).sort((a,b)=>a.p-b.p);
+  if(all[0])return all[0];const u=UPS.map(upInfo).filter(x=>!x.max&&x.p<=shop.c&&x.id!=='st').sort((a,b)=>a.p-b.p);return u[0]||null}
+// 雞排道具：永久升級＋消耗品
+const UPS=[{id:'helm',n:'雙層安全帽',lv:[15],d:['撿到的安全帽可以擋 2 次撞擊']},
+  {id:'gas',n:'汽油升級',lv:[10,15],d:['衝刺 5 秒 → 7 秒','衝刺 7 秒 → 9 秒']},
+  {id:'mag',n:'磁鐵',lv:[20],d:['路上開始出現磁鐵，8 秒內自動吸珍奶']},
+  {id:'st',n:'開局安全帽',lv:[3],d:['下一局一開始就戴著安全帽'],use:1}];
+function upInfo(u){if(u.use)return{...u,p:u.lv[0],d:u.d[0]+`（庫存 ${shop.st}）`,tag:shop.st?`有 ${shop.st} 個・${u.lv[0]} 塊雞排`:u.lv[0]+' 塊雞排'};
+  const l=shop.up[u.id]||0,max=l>=u.lv.length;return{...u,p:u.lv[l],max,d:max?(u.id==='gas'?'衝刺 9 秒':u.d[u.d.length-1]):u.d[l],tag:max?'已升滿':(u.lv.length>1?`Lv${l+1}・`:'')+u.lv[l]+' 塊雞排'}}
+function updWallet(){$('wal2').textContent=$('wal3').textContent=$('swal').textContent=shop.w;$('cwal').textContent=$('cwal2').textContent=$('cwal3').textContent=shop.c;const a=affordable();$('badge').hidden=!a;
+  $('shint').hidden=!a;$('shopO').classList.toggle('pulse',!!a);if(a)$('shint').textContent=a.k?`珍奶 ${shop.w} 杯，夠買「${a.n}」了！`:`雞排 ${shop.c} 塊，夠買「${a.n}」了！`}
 function shopList(){return shopTab==='r'?RIDERS:BIKES}
-function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r');$('tabB').classList.toggle('on',shopTab==='b');
+function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r');$('tabB').classList.toggle('on',shopTab==='b');$('tabU').classList.toggle('on',shopTab==='u');
+  if(shopTab==='u'){const cur=prev??'helm',L=UPS.map(upInfo);
+    $('sgrid').innerHTML=L.map(it=>`<button class="it${it.id===cur?' sel':''}" data-id="${it.id}"><span>${it.n}</span><small>${it.d}</small><span class="pr">${it.tag}</span></button>`).join('');
+    const it=L.find(x=>x.id===cur),a=$('sact');
+    if(it.max){a.textContent='已升滿';a.disabled=true}else if(shop.c>=it.p){a.textContent=`購買（${it.p} 塊雞排）`;a.disabled=false}else{a.textContent=`還差 ${it.p-shop.c} 塊雞排`;a.disabled=true}
+    return}
   const L=shopList(),cur=prev??shop[shopTab];
   $('sgrid').innerHTML=L.map(it=>{const own=shop.own.includes(shopTab+':'+it.id),eq=shop[shopTab]===it.id;
     return `<button class="it${it.id===cur?' sel':''}" data-id="${it.id}"><span>${it.n}</span><small>${it.d}</small><span class="pr">${eq?'使用中':own?'已擁有':it.p+' 杯珍奶'}</span></button>`}).join('');
@@ -861,11 +890,13 @@ function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r')
   if(eq){a.textContent='使用中';a.disabled=true}else if(own){a.textContent='使用';a.disabled=false}
   else if(shop.w>=it.p){a.textContent=`購買（${it.p} 杯）`;a.disabled=false}else{a.textContent=`還差 ${it.p-shop.w} 杯`;a.disabled=true}}
 // 試穿：選到的那一項換上去，另一類維持目前裝備
-function preview(){buildPlayer(shopTab==='r'?(prev??shop.r):shop.r,shopTab==='b'?(prev??shop.b):shop.b)}
+function preview(){if(shopTab==='u')return buildPlayer(shop.r,shop.b);buildPlayer(shopTab==='r'?(prev??shop.r):shop.r,shopTab==='b'?(prev??shop.b):shop.b)}
 function openShop(from){shopFrom=from;$('ov').hidden=true;$('tap').hidden=true;title=true;$('scr').classList.add('title');
   P.position.set(0,0,0);P.rotation.set(0,0,0);s.px=0;s.py=0;prev=null;renderShop();preview();$('shop').hidden=false}
 function closeShop(){$('shop').hidden=true;prev=null;buildPlayer(shop.r,shop.b);updWallet();if(shopFrom==='over')$('ov').hidden=false;else $('tap').hidden=false}
-function shopAct(){const L=shopList(),id=prev??shop[shopTab],it=L.find(x=>x.id===id),key=shopTab+':'+id;
+function shopAct(){if(shopTab==='u'){const it=upInfo(UPS.find(x=>x.id===(prev??'helm')));if(it.max||shop.c<it.p)return;shop.c-=it.p;
+    if(it.use)shop.st++;else shop.up[it.id]=(shop.up[it.id]||0)+1;shopSave();sfx.power();pop('買到了！');renderShop();return}
+  const L=shopList(),id=prev??shop[shopTab],it=L.find(x=>x.id===id),key=shopTab+':'+id;
   if(!shop.own.includes(key)){if(shop.w<it.p)return;shop.w-=it.p;shop.own.push(key);sfx.power();pop('買到了！')}
   shop[shopTab]=id;shopSave();renderShop();preview()}
 
@@ -910,7 +941,7 @@ let flT=0;function flash(t,d=.9){const f=$('flash');f.textContent=t;f.classList.
 // ---------- 更新 ----------
 function update(dt){
   s.t+=dt;const tm=s.turbo>0?1.6:s.gas?1.35:s.brake?.5:1;s.mul+=(tm-s.mul)*Math.min(1,dt*3);
-  const sp=Math.min(44,base()*s.mul);s.dist+=sp*dt;s.hornCd-=dt;s.comboT-=dt;if(s.comboT<=0)s.combo=0;{const d10=Math.floor(s.dist/10)*10;if(d10!==s.d10){s.d10=d10;ev('dist',d10)}}s.inv-=dt;
+  const sp=Math.min(44,base()*s.mul);s.dist+=sp*dt;s.hornCd-=dt;s.comboT-=dt;if(s.comboT<=0)s.combo=0;{const d10=Math.floor(s.dist/10)*10;if(d10!==s.d10){s.d10=d10;ev('dist',d10)}}s.inv-=dt;if(s.mag>0)s.mag-=dt;
   if(s.turbo>0){s.turbo-=dt;if(s.turbo<=0){for(const o of objs)if(!o.dead&&o.z>-45)knock(o);s.inv=1.5}}
   s.next-=sp*dt;if(s.next<=0){if(s.dist>=s.nextE&&spawnEvent(Z0)){s.nextE=s.dist+rnd(600,900);s.next+=gap()*1.8}else{spawnRow(Z0);s.next+=gap()}}
   {const zn=zoneOf(s.dist);if(zn!==s.zone){s.zone=zn;zoneBanner(ZONES[zn].n);ev('zone',Math.floor(s.dist/1000))}}
@@ -966,35 +997,50 @@ function update(dt){
   }
   {const gt=objs.find(o=>o.ev==='garbage'&&!o.dead&&o.z<12);s.musicV=gt?Math.max(0,1-Math.abs(gt.z)/130)*.13:0}
   objs=objs.filter(o=>{if(o.z>16||o.g.position.y<-6){world.remove(o.g);return false}return true});
-  for(const it of items){it.z+=sp*dt;it.t+=dt;it.g.position.z=it.z;it.g.rotation.y+=dt*3;it.g.position.y=.95+Math.sin(it.t*4)*.1;
+  for(const it of items){it.z+=sp*dt;it.t+=dt;it.g.position.z=it.z;if(s.mag>0&&it.kind==='boba'&&it.z>-28){const gx=it.g.position;gx.x+=(s.px-gx.x)*Math.min(1,dt*7);if(it.z>-6)it.z+=(0-it.z)*Math.min(1,dt*5)}it.g.rotation.y+=dt*3;it.g.position.y=.95+Math.sin(it.t*4)*.1;
     if(!it.got&&Math.abs(it.g.position.x-s.px)<.8&&Math.abs(it.z)<1&&s.py<1.6){it.got=true;world.remove(it.g);grab(it.kind)}}
   items=items.filter(i=>!i.got&&i.z<16);
   hud(sp)}
 function grab(k){s.pts+=ITEM[k].pts;
   if(k==='boba'){s.boba++;sfx.coin();ev('boba');ev('bobaRun',s.boba)}
   else if(k==='chick'){s.chick++;sfx.coin();pop('雞排 +30');ev('chick')}
-  else if(k==='helmet'){s.shield=true;sfx.power();pop('安全帽')}
-  else{s.turbo=5;sfx.power();pop('衝刺！')}}
+  else if(k==='helmet'){s.shield=helmN();sfx.power();pop(s.shield>1?'雙層安全帽':'安全帽')}
+  else if(k==='mag'){s.mag=8;sfx.power();pop('磁鐵！自動吸珍奶')}
+  else{s.turbo=5+2*(shop.up.gas||0);sfx.power();pop('衝刺！')}}
+const helmN=()=>shop.up.helm?2:1;
 function hit(o,name){
   if(s.turbo>0){knock(o);s.pts+=5;ev('gas');return}
   if(s.inv>0)return;
-  if(s.shield){s.shield=false;s.inv=1.3;knock(o);sfx.hit();s.shake=.35;pop('安全帽擋下了');return}
+  if(s.shield){s.shield--;s.inv=1.3;knock(o);sfx.hit();s.shake=.35;pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');return}
   sfx.hit();s.shake=.5;over(name)}
 function knock(o){o.dead=true;o.fly={vy:7,vx:(o.x>s.px?1:-1)*rnd(3,6)}}
 const score=()=>Math.floor((s.dist+s.pts)*mult());
 let lastH='';
-function hud(sp=base()){const h=[Math.floor(s.dist),score(),Math.round(Math.min(150,sp*2.6+8)),s.boba,s.shield,Math.ceil(Math.max(0,s.turbo)),s.combo,s.chick,Math.floor(s.dist/10),s.zone].join();if(h===lastH)return;lastH=h;
+function hud(sp=base()){const h=[Math.floor(s.dist),score(),Math.round(Math.min(150,sp*2.6+8)),s.boba,s.shield,Math.ceil(Math.max(0,s.mag)),Math.ceil(Math.max(0,s.turbo)),s.combo,s.chick,Math.floor(s.dist/10),s.zone].join();if(h===lastH)return;lastH=h;
   $('chick').textContent=s.chick;$('next').textContent=`下一站 ${ZONES[(s.zone+1)%4].n} ${Math.ceil((1000-s.dist%1000)/10)*10}m`;
   $('combo').hidden=s.combo<2;$('combo').textContent='x'+s.combo+' 連擊';
   $('score').textContent=score();$('kmh').textContent=Math.round(Math.min(150,sp*2.6+8));$('boba').textContent=s.boba;
-  $('shield').hidden=!s.shield;$('turbo').hidden=s.turbo<=0;$('turbo').textContent='衝刺 '+Math.ceil(Math.max(0,s.turbo))}
-function over(name){hideTut();s.run=false;s.over=true;const sc=score();let nb=false;
+  $('shield').hidden=!s.shield;$('shield').textContent=s.shield>1?'安全帽 x2':'安全帽';$('magp').hidden=s.mag<=0;$('magp').textContent='磁鐵 '+Math.ceil(Math.max(0,s.mag));$('turbo').hidden=s.turbo<=0;$('turbo').textContent='衝刺 '+Math.ceil(Math.max(0,s.turbo))}
+function over(name){hideTut();s.run=false;const first=!s.over;s.over=true;
+  if(first){s.crash=0;s.crashDir=Math.random()<.5?-1:1;anim('whit');s.shake=Math.max(s.shake,.6)}
+  if(!s.revUsed&&s.dist>=300){s.revUsed=true;s.dname=name;setTimeout(showRev,750);return}
+  const sc=score();let nb=false;
   if(sc>best){best=sc;nb=true;try{localStorage.setItem('moto-best',best)}catch(e){}}
   $('best').textContent=$('best2').textContent=best;
-  $('ovT').textContent='0 分';$('stamp').hidden=!nb;s.crash=0;s.crashDir=Math.random()<.5?-1:1;anim('whit');s.shake=Math.max(s.shake,.6);
-  const earn=s.boba+s.chick*3;shop.w+=earn;shopSave();updWallet();$('shopO').hidden=false;
-  $('ovP').textContent=`撞到${name}・${Math.floor(s.dist)} 公尺・存進 ${earn} 杯珍奶`;
-  msSave();renderMs();$('go').textContent='再騎一次';setTimeout(()=>{$('ov').hidden=false;$('go').focus();countUp($('ovT'),sc,'',' 分')},950)}
+  $('ovT').textContent='0 分';$('stamp').hidden=!nb;
+  shop.w+=s.boba;shop.c+=s.chick;shopSave();updWallet();$('shopO').hidden=false;s.oname=name;ovMsg();$('dbl').hidden=!(s.boba>0);
+  msSave();renderMs();$('go').textContent='再騎一次';setTimeout(()=>{$('ov').hidden=false;$('go').focus();countUp($('ovT'),sc,'',' 分')},first?950:150)}
+function ovMsg(){$('ovP').textContent=`撞到${s.oname}・${Math.floor(s.dist)} 公尺・存進珍奶 ${s.boba*(s.dbl?2:1)} 杯${s.dbl?'（加倍）':''}、雞排 ${s.chick} 塊`}
+// 假廣告：之後上架時換成平台的獎勵廣告
+function fakeAd(done){let n=3;$('adt').textContent=n;$('ad').hidden=false;const t=setInterval(()=>{n--;$('adt').textContent=n;if(n<=0){clearInterval(t);$('ad').hidden=true;done()}},1000)}
+// 撞車後 5 秒內可以選擇復活（每局一次，騎超過 300 公尺才有）
+let revT=null;
+function showRev(){let n=5;$('rcd').textContent=n;$('revC').disabled=shop.c<5;$('revC').textContent=shop.c<5?`雞排不夠（有 ${shop.c} 塊）`:'花 5 塊雞排復活';$('rev').hidden=false;
+  revT=setInterval(()=>{n--;$('rcd').textContent=n;if(n<=0)revNo()},1000)}
+function revClose(){clearInterval(revT);$('rev').hidden=true}
+function revNo(){revClose();over(s.dname)}
+function revive(){revClose();s.over=false;s.run=true;s.py=0;s.vy=0;s.duck=0;s.turbo=0;s.combo=0;s.inv=2.2;s.gas=s.brake=false;P.rotation.set(0,0,0);
+  for(const o of objs)if(!o.dead&&o.z>-45)knock(o);$('burst').textContent='復活！';anim('burst');grabFocus()}
 
 // ---------- 鏡頭與迴圈 ----------
 let fovB=62;
@@ -1019,7 +1065,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last|
 function start(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();
   for(const m of ms.cur)if(MDEF[m.id].run&&!m.done)m.p=0;
   reset();s.run=true;renderMs();$('ov').hidden=true;$('shint').hidden=true;$('tap').hidden=true;hideTut();
-  if(title){title=false;$('scr').classList.remove('title')}$('burst').textContent='出發！';anim('burst');$('pause').textContent='暫停';grabFocus();
+  if(title){title=false;$('scr').classList.remove('title')}$('burst').textContent='出發！';anim('burst');$('dbl').hidden=true;
+  if(shop.st>0){shop.st--;shopSave();s.shield=helmN();setTimeout(()=>pop('開局安全帽'),900)}$('pause').textContent='暫停';grabFocus();
   // 桌機上開跑 4 秒都沒收到按鍵，就提示先點畫面
   if(matchMedia('(hover:hover)').matches){keyUsed=false;setTimeout(()=>{if(s.run&&!keyUsed)flash('先點一下畫面再用鍵盤',2.5)},4000)}}
 function togglePause(){if(!s.run)return;$('shopO').hidden=true;$('shint').hidden=true;s.paused=!s.paused;$('pause').textContent=s.paused?'繼續':'暫停';
@@ -1029,8 +1076,12 @@ $('go').addEventListener('click',()=>{if(s.paused)togglePause();else if(s.over)i
 $('tap').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();start()});
 $('shopT').addEventListener('pointerdown',e=>e.stopPropagation());$('shopT').addEventListener('click',e=>{e.stopPropagation();openShop('title')});
 $('shopO').addEventListener('click',()=>openShop('over'));
-$('sclose').addEventListener('click',closeShop);$('sact').addEventListener('click',shopAct);
-$('tabR').addEventListener('click',()=>{shopTab='r';prev=null;renderShop();preview()});$('tabB').addEventListener('click',()=>{shopTab='b';prev=null;renderShop();preview()});
+$('sclose').addEventListener('click',closeShop);
+$('revA').addEventListener('click',()=>{clearInterval(revT);fakeAd(revive)});
+$('revC').addEventListener('click',()=>{if(shop.c<5)return;shop.c-=5;shopSave();updWallet();revive()});
+$('revN').addEventListener('click',revNo);
+$('dbl').addEventListener('click',()=>{$('dbl').hidden=true;fakeAd(()=>{if(s.dbl)return;s.dbl=true;shop.w+=s.boba;shopSave();updWallet();ovMsg();pop('珍奶加倍！')})});$('sact').addEventListener('click',shopAct);
+$('tabR').addEventListener('click',()=>{shopTab='r';prev=null;renderShop();preview()});$('tabB').addEventListener('click',()=>{shopTab='b';prev=null;renderShop();preview()});$('tabU').addEventListener('click',()=>{shopTab='u';prev=null;renderShop();preview()});
 $('sgrid').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;prev=b.dataset.id;renderShop();preview()});
 updWallet();
 $('pause').addEventListener('click',togglePause);
@@ -1047,6 +1098,7 @@ let keyUsed=false;
 function onKey(e){const c=code(e);if(!c)return;keyUsed=true;
   if(c==='KeyM'&&!e.repeat){setBgm(!bg.on);return}
   if(!$('shop').hidden){if(c==='Escape'&&!e.repeat)closeShop();return}
+  if(!$('rev').hidden||!$('ad').hidden){e.preventDefault();return}
   if(!s.run&&!s.paused){if(!$('tap').hidden&&c!=='KeyP'&&c!=='Escape'){e.preventDefault();start();return}if((c==='Enter'||c==='Space')&&!$('go').disabled&&!$('ov').hidden){e.preventDefault();s.over?irisRestart():start()}return}
   const map={ArrowLeft:()=>lane(-1),KeyA:()=>lane(-1),ArrowRight:()=>lane(1),KeyD:()=>lane(1),ArrowUp:jump,KeyW:jump,ArrowDown:duck,KeyS:duck,Space:horn,KeyH:horn};
   e.preventDefault();

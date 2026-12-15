@@ -137,7 +137,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .tut{position:absolute;left:50%;top:30%;transform:translateX(-50%);max-width:92%;text-align:center;font-size:clamp(18px,3.4vw,26px);color:#3a3448;background:var(--yel);border:3px solid #3a3448;border-radius:12px;box-shadow:0 5px 0 #3a3448;padding:8px 16px;pointer-events:none;animation:tutin .25s ease-out}
 .tut[hidden]{display:none}
 @keyframes tutin{from{transform:translateX(-50%) scale(.8);opacity:0}}
-.sbtn{margin-top:22px;pointer-events:auto;animation:popin .4s .95s cubic-bezier(.3,1.6,.5,1) both}
+.shopc{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:2px;min-height:62px;padding:6px 16px;font-size:17px;animation:popin .4s .95s cubic-bezier(.3,1.6,.5,1) both}
+.shopc small{font-size:12px;opacity:.85}
+.badge{position:absolute;top:-12px;right:-12px;min-width:28px;height:28px;border:3px solid #3a3448;border-radius:999px;background:var(--rose);color:#fff;font-style:normal;font-size:15px;line-height:22px;animation:pulse 1s infinite}
+.badge[hidden]{display:none}
+.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+/* C：結束畫面「錢夠了」的提醒 */
+.shint{margin:-4px auto 12px;font-size:14px;color:#3a3448;background:#fff3c4;border:2px dashed var(--rose);border-radius:10px;padding:4px 10px;display:inline-block}
+.shint[hidden]{display:none}
 #shopO[hidden]{display:none}
 /* 珍奶商店：從下面滑上來的面板，上半部看得到正在試穿的造型 */
 .shop{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 10px}
@@ -176,7 +184,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <h1 class="logo">機車道生存戰</h1>
     <span class="bestl">最佳 <span id="best2">0</span> 分　珍奶 <span id="wal2">0</span> 杯</span>
     <p class="tapgo" id="tapgo">點一下開始</p>
-    <button class="b sbtn" id="shopT">珍奶商店</button>
+    <button class="shopc" id="shopT"><span>珍奶商店</span><small>珍奶 <span id="wal3">0</span> 杯</small><i class="badge" id="badge" hidden>!</i></button>
   </div></div>
   <div class="shop" id="shop" hidden><div>
     <div class="shd"><b>珍奶商店</b><span class="wal">珍奶 <span id="swal">0</span> 杯</span></div>
@@ -190,6 +198,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="stamp" id="stamp" hidden>新紀錄！</div>
     <h2 id="ovT">載入中…</h2>
     <p id="ovP"></p>
+    <p class="shint" id="shint" hidden></p>
     <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>聲音開關</span><b>P</b><span>暫停</span></div>
     <div class="msl" id="msOv"></div>
     <div class="help" id="help" hidden>
@@ -818,7 +827,10 @@ function countUp(el,to,pre='',post=''){const t0=performance.now(),d=Math.min(120
 // 再騎一次：圓圈收起來 → 重開 → 圓圈打開
 function irisRestart(){const i=$('iris');i.classList.remove('open');anim('iris','close');setTimeout(()=>{start();i.classList.remove('close');anim('iris','open')},380)}
 
-function updWallet(){$('wal2').textContent=shop.w;$('swal').textContent=shop.w}
+// 買得起、但還沒擁有的造型裡最便宜的一個
+function affordable(){const all=[...RIDERS.map(x=>({...x,k:'r:'+x.id})),...BIKES.map(x=>({...x,k:'b:'+x.id}))].filter(x=>x.p>0&&!shop.own.includes(x.k)&&x.p<=shop.w).sort((a,b)=>a.p-b.p);return all[0]||null}
+function updWallet(){$('wal2').textContent=$('wal3').textContent=$('swal').textContent=shop.w;const a=affordable();$('badge').hidden=!a;
+  $('shint').hidden=!a;$('shopO').classList.toggle('pulse',!!a);if(a)$('shint').textContent=`珍奶 ${shop.w} 杯，夠買「${a.n}」了！`}
 function shopList(){return shopTab==='r'?RIDERS:BIKES}
 function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r');$('tabB').classList.toggle('on',shopTab==='b');
   const L=shopList(),cur=prev??shop[shopTab];
@@ -985,11 +997,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last|
 
 function start(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();
   for(const m of ms.cur)if(MDEF[m.id].run&&!m.done)m.p=0;
-  reset();s.run=true;renderMs();$('ov').hidden=true;$('tap').hidden=true;hideTut();
+  reset();s.run=true;renderMs();$('ov').hidden=true;$('shint').hidden=true;$('tap').hidden=true;hideTut();
   if(title){title=false;$('scr').classList.remove('title')}$('burst').textContent='出發！';anim('burst');$('pause').textContent='暫停';grabFocus();
   // 桌機上開跑 4 秒都沒收到按鍵，就提示先點畫面
   if(matchMedia('(hover:hover)').matches){keyUsed=false;setTimeout(()=>{if(s.run&&!keyUsed)flash('先點一下畫面再用鍵盤',2.5)},4000)}}
-function togglePause(){if(!s.run)return;$('shopO').hidden=true;s.paused=!s.paused;$('pause').textContent=s.paused?'繼續':'暫停';
+function togglePause(){if(!s.run)return;$('shopO').hidden=true;$('shint').hidden=true;s.paused=!s.paused;$('pause').textContent=s.paused?'繼續':'暫停';
   if(s.paused){$('ovT').textContent='暫停中';$('ovP').textContent='';$('go').textContent='繼續'}
   $('ov').hidden=!s.paused}
 $('go').addEventListener('click',()=>{if(s.paused)togglePause();else if(s.over)irisRestart();else start()});

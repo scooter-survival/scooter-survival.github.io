@@ -146,6 +146,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 /* C：結束畫面「錢夠了」的提醒 */
 .shint{margin:-4px auto 12px;font-size:14px;color:#3a3448;background:#fff3c4;border:2px dashed var(--rose);border-radius:10px;padding:4px 10px;display:inline-block}
 .shint[hidden]{display:none}
+.shint{cursor:pointer}.shint::after{content:' ›'}.shint:hover{background:#ffe89a}
 #shopO[hidden]{display:none}
 /* 珍奶商店：從下面滑上來的面板，上半部看得到正在試穿的造型 */
 .shop{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 10px}
@@ -1076,7 +1077,7 @@ function togglePause(){if(!s.run)return;$('shopO').hidden=true;$('shint').hidden
 $('go').addEventListener('click',()=>{if(s.paused)togglePause();else if(s.over)irisRestart();else start()});
 $('tap').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();start()});
 $('shopT').addEventListener('pointerdown',e=>e.stopPropagation());$('shopT').addEventListener('click',e=>{e.stopPropagation();openShop('title')});
-$('shopO').addEventListener('click',()=>openShop('over'));
+$('shopO').addEventListener('click',()=>openShop('over'));$('shint').addEventListener('click',()=>openShop('over'));
 $('sclose').addEventListener('click',closeShop);
 $('revA').addEventListener('click',()=>{clearInterval(revT);fakeAd(revive)});
 $('revC').addEventListener('click',()=>{if(shop.c<5)return;shop.c-=5;shopSave();updWallet();revive()});

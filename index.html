@@ -218,6 +218,7 @@ button.g2{background:var(--mint)}
     <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>聲音開關</span><b>P</b><span>暫停</span></div>
     <div class="msl" id="msOv"></div>
     <div class="help" id="help" hidden>
+      <button class="b" id="retut" style="min-height:38px;font-size:15px;margin-bottom:6px">重看新手教學</button>
       <h4>三條車道</h4>
       <p><b>左：汽車道</b>　汽車、卡車、公車，只能換道閃開。</p>
       <p><b>中：機車道</b>　龜速機車按喇叭會靠邊；三角錐、沒蓋的人孔要跳，施工布條要壓低。</p>
@@ -1087,6 +1088,7 @@ $('go').addEventListener('click',()=>{if(s.paused)togglePause();else if(s.over)i
 $('tap').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();start()});
 $('shopT').addEventListener('pointerdown',e=>e.stopPropagation());$('shopT').addEventListener('click',e=>{e.stopPropagation();openShop('title')});
 $('shopO').addEventListener('click',()=>openShop('over'));$('shint').addEventListener('click',()=>openShop('over'));
+$('retut').addEventListener('click',()=>{tut={};try{localStorage.removeItem('moto-tut')}catch(e){}irisRestart()});
 $('sclose').addEventListener('click',closeShop);
 $('revA').addEventListener('click',()=>{clearInterval(revT);fakeAd(revive)});
 $('revC').addEventListener('click',()=>{if(shop.c<5)return;shop.c-=5;shopSave();updWallet();revive()});

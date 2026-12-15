@@ -753,6 +753,7 @@ function customStep(o,dt){
       if(o.done||s.inv>0)continue;
       if(Math.abs(c.x-s.px)<c.hl+.3&&Math.abs(o.z+c.lz)<c.hw+.6&&s.py<1.6){
         if(s.turbo>0)continue;
+        if(o.tut){o.done=1;s.inv=1.2;hideTut();sfx.hit();pop('沒關係，再試一次');if(tut.brake){delete tut.brake;try{localStorage.setItem('moto-tut',JSON.stringify(tut))}catch(e){}}continue}
         if(s.shield){s.shield--;s.inv=1.3;sfx.hit();s.shake=.35;pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');continue}
         sfx.hit();s.shake=.5;over('橫向來車');return true}}
     if(!o.done&&o.z>4){o.done=1;s.pts+=100;pop('穿越路口 +100');ev('cross')}}
@@ -909,16 +910,20 @@ function shopAct(){if(shopTab==='u'){const it=upInfo(UPS.find(x=>x.id===(prev??'
 // 障礙快到時：時間放慢、跳出提示；做對動作就記住，以後不再提示
 let tut={};try{tut=JSON.parse(localStorage.getItem('moto-tut'))||{}}catch(e){}
 const TUTX={lane:touch?'← 左右滑動，換車道閃開 →':'按 ← → 換車道閃開',jump:touch?'往上滑，跳過去！':'按 ↑ 跳過去！',
-  duck:touch?'往下滑，壓低鑽過去！':'按 ↓ 壓低鑽過去！',horn:touch?'按「叭！」叫它讓開，或換車道':'按空白鍵按喇叭叫它讓開，或換車道'};
-// 第一次玩：開頭依序安排四種障礙（換道→跳→壓低→喇叭），沒做對就再來一次，全部學會後才開始正常出障礙
-const TSEQ=['lane','jump','duck','horn'],TGAP=50,tutLeft=()=>TSEQ.find(t=>!tut[t]);
+  duck:touch?'往下滑，壓低鑽過去！':'按 ↓ 壓低鑽過去！',horn:touch?'按「叭！」叫它讓開，或換車道':'按空白鍵按喇叭叫它讓開，或換車道',brake:touch?'紅燈路口！按住「煞車」，等車過去再走':'紅燈路口！按住 Z 煞車，等車過去再走'};
+// 第一次玩：開頭依序安排五種障礙（換道→跳→壓低→喇叭→紅燈路口煞車），沒做對就再來一次，全部學會後才開始正常出障礙
+const TSEQ=['lane','jump','duck','horn','brake'],TGAP=50,tutLeft=()=>TSEQ.find(t=>!tut[t]);
 function spawnTut(zb){const t=tutLeft(),L=s.lane;
+  if(t==='brake'){const x=addObj('xtraffic',1,zb);x.ev='red';x.tut=1;addObj('wait',2,zb+10).tut=1;return}
   const os=t==='lane'?[addObj('barrier',L,zb)]:t==='jump'?[0,1,2].map(l=>addObj('cone',l,zb)):t==='duck'?[0,1,2].map(l=>addObj('banner',l,zb)):[addObj('slow',L,zb)];
   for(const o of os)o.tut=1;
   for(let i=0;i<4;i++)addItem('boba',L,zb+14+i*3)}
 function hideTut(){s.tut=null;$('tut').hidden=true}
 function tutDone(type){if(!s.tut||s.tut.type!==type)return;tut[type]=1;try{localStorage.setItem('moto-tut',JSON.stringify(tut))}catch(e){}hideTut();pop(tutLeft()?'做得好！':'教學完成！開始囉');if(!tutLeft())s.next=Math.min(s.next,40)}
 function tutStep(sp){
+  if(s.tut&&s.tut.type==='brake'){const o=s.tut.o;if(s.brake)tutDone('brake');else if(o.done||o.z>-3)hideTut();return}
+  if(!s.tut&&!tut.brake&&tutLeft()==='brake'){const o=objs.find(o=>o.tut&&o.kn==='xtraffic'&&!o.done&&o.z>-38&&o.z<-8);
+    if(o){s.tut={type:'brake',o};const t=$('tut');t.textContent=TUTX.brake;t.hidden=false;return}}
   if(s.tut){const o=s.tut.o;if(o.dead||o.safe||o.passed||o.z-o.K.d/2>-.2||(s.tut.type!=='lane'&&Math.abs(o.x-LX[s.lane])>=o.K.w/2+.3))hideTut();return}
   if(tut.lane&&tut.jump&&tut.duck&&tut.horn)return;
   const lx=LX[s.lane];
@@ -1020,7 +1025,7 @@ function grab(k){s.pts+=ITEM[k].pts;
   else{s.turbo=5+2*(shop.up.gas||0);sfx.power();pop('衝刺！')}}
 const helmN=()=>shop.up.helm?2:1;
 function hit(o,name){
-  if(o.tut&&tutLeft()){knock(o);s.inv=1.2;hideTut();sfx.hit();pop('沒關係，再試一次');return}
+  if(o.tut){knock(o);s.inv=1.2;hideTut();sfx.hit();pop('沒關係，再試一次');return}
   if(s.turbo>0){knock(o);s.pts+=5;ev('gas');return}
   if(s.inv>0)return;
   if(s.shield){s.shield--;s.inv=1.3;knock(o);sfx.hit();s.shake=.35;pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');return}

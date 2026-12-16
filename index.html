@@ -642,9 +642,10 @@ roadT.wrapS=roadT.wrapT=T.RepeatWrapping;roadT.repeat.set(1,6.5);
 const road=new T.Mesh(new T.PlaneGeometry(6.9,260),new T.MeshLambertMaterial({map:roadT}));road.rotation.x=-Math.PI/2;road.position.set(0,0,-110);road.receiveShadow=true;world.add(road);
 const opp=new T.Mesh(new T.PlaneGeometry(7.4,260),M(0x8a8ca6));opp.rotation.x=-Math.PI/2;opp.position.set(-8.3,-.01,-110);opp.receiveShadow=true;world.add(opp);
 const tileT=canvasTex(16,16,(g,w,h)=>{g.fillStyle='#f2d7c4';g.fillRect(0,0,w,h);g.fillStyle='#e2bfa8';g.fillRect(0,0,w,1);g.fillRect(0,0,1,h);g.fillStyle='#f8e4d4';g.fillRect(9,9,5,5)},1);
-tileT.wrapS=tileT.wrapT=T.RepeatWrapping;tileT.repeat.set(3,130);
-B(2.96,.18,260,new T.MeshLambertMaterial({map:tileT}),4.92,.09,-110,world);B(.18,.24,260,0xe86a6a,3.45,.12,-110,world);
-B(1.6,.18,260,0xe9d8c8,-12.8,.09,-110,world);B(1.2,.28,260,0xe0d6c8,-4.0,.14,-110,world);B(1.0,.06,260,PAL.green,-4.0,.3,-110,world);
+tileT.wrapS=tileT.wrapT=T.RepeatWrapping;tileT.repeat.set(3,2);const tileM=new T.MeshLambertMaterial({map:tileT});
+B(1.6,.18,260,0xe9d8c8,-12.8,.09,-110,world);// 分隔島切成一段一段跟著路往後退，遇到紅燈路口時中間空出一段讓橫向車通過
+const medSeg=[];for(let z=18;z>-222;z-=4){const g=new T.Group();B(1.2,.28,4.02,0xe0d6c8,0,.14,0,g);B(1.0,.06,4.02,PAL.green,0,.3,0,g);
+  B(2.96,.18,4.02,tileM,8.92,.09,0,g);B(.18,.24,4.02,0xe86a6a,7.45,.12,0,g);g.position.set(-4,0,z);world.add(g);medSeg.push(g)}
 
 // 大樓外牆：像素風磁磚＋窗戶（有鐵窗），另一張只有窗戶的圖讓夜晚窗戶發光
 const BCOL=['#faf1dc','#f9d0d4','#c9eedf','#ddd2f2','#fbe3a6','#fbd5bf','#cbe6f6','#f4f2ec'];
@@ -1213,6 +1214,7 @@ function update(dt){
   for(const r of rows)for(const b of r.list){b.g.position.z+=sp*dt;if(b.g.position.z-b.L/2>20)b.g.position.z-=r.span;b.g.visible=xz===null||Math.abs(b.g.position.z-xz)>b.L/2+3.8}
   for(const a of arches){a.position.z+=sp*dt;if(a.position.z>20)a.position.z-=242}
   for(const g of deco){g.position.z+=sp*dt;if(g.position.z>20)g.position.z-=240;g.visible=xz===null||Math.abs(g.position.z-xz)>4.5}
+  for(const g of medSeg){g.position.z+=sp*dt;if(g.position.z>20)g.position.z-=240;g.visible=xz===null||Math.abs(g.position.z-xz)>5.4}
   for(const g of oncoming){g.position.z+=(sp+22)*dt;if(g.position.z>20){g.position.z=rnd(-240,-200);g.position.x=pick([-6.4,-9.8])}}
   // 障礙
   const top=s.py+(s.duck>0?1.05:1.75);

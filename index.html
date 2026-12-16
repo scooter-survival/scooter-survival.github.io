@@ -667,8 +667,8 @@ function buildPlayer(rid,bid){if(PM)P.remove(PM);const ro=RSTYLE[rid]||RSTYLE.de
   P.userData.sh=PM.userData.sh;rider=PM.userData.r;
   const vis=pCoat.visible;pCoat.clear();coat(pCoat,PM.userData.rz,PM.userData.hy,COATM[0]);pCoat.visible=vis;rider.add(pCoat)}
 // ---------- 珍奶商店 ----------
-const RIDERS=[{id:'def',n:'原本騎士',p:0,d:'白色安全帽、橘色上衣'},{id:'courier',n:'深夜外送員',p:300,d:'粉紅外套、粉紅安全帽、粉紅保溫箱'},{id:'auntie',n:'紫紅羽絨大媽',p:400,d:'紫紅羽絨外套、燙捲頭髮、側背包'},{id:'student',n:'高中生',p:400,d:''},{id:'office',n:'西裝上班族',p:500,d:''},{id:'uncle',n:'廟口阿伯',p:500,d:'白汗衫、藍白拖、斗笠、肩上毛巾'},{id:'santaizi',n:'電音三太子',p:800,d:''}];
-const BIKES=[{id:'def',n:'粉紅速克達',p:0,d:'陪你出道的第一台'},{id:'veggie',n:'買菜車',p:400,d:''},{id:'mobility',n:'阿伯代步車',p:400,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改裝運動版',p:600,d:'白黑車身、粉紅擋泥板'},{id:'retro',n:'復古檔車',p:600,d:''},{id:'cargo',n:'三輪貨車',p:700,d:''},{id:'temple',n:'神轎機車',p:1000,d:''}];
+const RIDERS=[{id:'def',n:'機車騎士',p:0,d:'白色安全帽、橘色上衣'},{id:'courier',n:'深夜外送員',p:300,d:'粉紅外套、粉紅安全帽、粉紅保溫箱'},{id:'auntie',n:'桃色風暴',p:400,d:'紫紅羽絨外套、燙捲頭髮、側背包'},{id:'student',n:'沒有駕照的高中生',p:400,d:''},{id:'office',n:'社畜',p:500,d:''},{id:'uncle',n:'廟口阿伯',p:500,d:'白汗衫、藍白拖、斗笠、肩上毛巾'},{id:'santaizi',n:'電音三太子',p:800,d:''}];
+const BIKES=[{id:'def',n:'飆風小紅',p:0,d:'陪你出道的第一台'},{id:'veggie',n:'買菜車',p:400,d:''},{id:'mobility',n:'四輪電動車',p:400,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改管仔',p:600,d:'白黑車身、粉紅擋泥板'},{id:'retro',n:'復古檔車',p:600,d:''},{id:'cargo',n:'回收聯結車',p:700,d:''},{id:'temple',n:'神轎機車',p:1000,d:''}];
 let shop={w:0,own:['r:def','b:def'],r:'def',b:'def'};try{const v=JSON.parse(localStorage.getItem('moto-shop'));if(v&&Array.isArray(v.own))shop=v}catch(e){}
 shop.c??=0;shop.up??={};shop.st??=0;shop.sb??=0;
 // 舊版存檔：汽油每級 +2 秒 → 新版每級 +1 秒

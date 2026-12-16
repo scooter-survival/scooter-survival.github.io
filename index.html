@@ -1110,7 +1110,8 @@ function buildGarage(){const G=new T.Group(),Wl=0xf0eeea,RD=0xd8242e,BK=0x2a2a30
   const tg=new T.CylinderGeometry(.42,.42,.2,16),tm=M(0x1e1e22);for(let i=0;i<7;i++){const t=new T.Mesh(tg,tm);t.rotation.z=Math.PI/2;t.rotation.y=.25;t.position.set(-7.4,3.4,1+i*.26);G.add(t)}
   add(.1,.1,2.2,0x9a9aa2,-7.5,3.85,1.8);
   add(1.2,.06,.8,BK,-6.2,.75,4.2);for(const [x,z] of[[-.55,-.35],[.55,-.35],[-.55,.35],[.55,.35]])add(.05,.75,.05,BK,-6.2+x,.37,4.2+z);
-  for(const z of[3.5,4.9]){add(.45,.05,.45,BK,-5.5,.45,z);add(.45,.5,.05,BK,-5.5,.7,z+(z<4?-.22:.22));add(.04,.45,.04,BK,-5.5,.22,z)}
+  // 兩張椅子對齊桌子中間，各在桌子長邊的一側，椅背朝外
+  for(const z of[3.5,4.9]){const bz=z<4?-.2:.2;add(.46,.05,.44,BK,-6.2,.46,z);add(.46,.52,.05,BK,-6.2,.74,z+bz);for(const [dx,dz] of[[-.19,-.18],[.19,-.18],[-.19,.18],[.19,.18]])add(.04,.45,.04,BK,-6.2+dx,.22,z+dz)}
   add(.08,1.4,.08,0xd0d0d6,-6.6,.7,6.2);add(.5,.5,.12,0xe8e8f0,-6.6,1.5,6.2);add(.6,.05,.6,0xd0d0d6,-6.6,.03,6.2);
   // 紅色升降台上停一台白色機車、後面再停一台
   add(1.1,.18,3.4,RD,-3,.09,-2.4);add(1.1,.06,.8,RD,-3,.03,-.35);

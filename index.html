@@ -699,7 +699,7 @@ function renderMs(){
   $('mult').textContent='x'+mult();
   $('msb').textContent=`任務 ${ms.cur.filter(m=>m.done).length}/3・${touch?'暫停':'按 P'}可看`}
 let popT=0;function pop(t){const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>e.classList.remove('on'),700)}
-function nearMiss(label,id){s.fp=8;anim('streak');sfx.whoosh(.22,.22);setTimeout(()=>anim('combo'),0);s.combo++;s.comboT=2.6;s.maxCombo=Math.max(s.maxCombo,s.combo);s.nears++;
+function nearMiss(label,id){anim('streak');sfx.whoosh(.22,.22);setTimeout(()=>anim('combo'),0);s.combo++;s.comboT=2.6;s.maxCombo=Math.max(s.maxCombo,s.combo);s.nears++;
   const b=10*Math.min(s.combo,10);s.pts+=b;pop(`${label} +${b}`);tone(660+Math.min(s.combo,10)*60,.09,'triangle',.07);
   ev('near');ev('combo',s.combo);if(id)ev(id)}
 

@@ -1049,7 +1049,7 @@ function thumb(kind,id){const k=kind+':'+id;if(THC[k])return THC[k];
       tsc.add(new T.HemisphereLight(0xffffff,0x9a8c7a,1));const d=new T.DirectionalLight(0xfff4e0,.9);d.position.set(4,8,-6);tsc.add(d);tcam=new T.PerspectiveCamera(26,1,.1,60)}
     const m=kind==='u'?ITEM[{helm:'helmet',gas:'gas',mag:'mag',st:'helmet',sb:'gas'}[id]].make():kind==='r'?makeRig(id,'def'):makeRig('def',id,true);
     tsc.add(m);m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(kind==='r'&&m.userData.r?m.userData.r:m),c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3()),r=Math.max(sz.x,sz.y,sz.z),
-      dir=new T.Vector3(kind==='u'?.6:.95,.55,kind==='u'?-1:-1.05).normalize();
+      dir=(kind==='u'?new T.Vector3(.6,.55,-1):kind==='r'?new T.Vector3(1,.42,-.4):new T.Vector3(.95,.55,-1.05)).normalize();
     tcam.position.copy(c).addScaledVector(dir,r/(2*Math.tan(13*Math.PI/180))*(kind==='r'?.95:1.05));tcam.lookAt(c);tren.render(tsc,tcam);THC[k]=tren.domElement.toDataURL();tsc.remove(m)}
   catch(e){THC[k]=''}return THC[k]}
 function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r');$('tabB').classList.toggle('on',shopTab==='b');$('tabU').classList.toggle('on',shopTab==='u');

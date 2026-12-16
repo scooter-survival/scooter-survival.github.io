@@ -312,8 +312,18 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
     if(o.hands!==false)seg([x*.29,hy+.3,z-.3],[x*.34,hY,hZ],.11,arm,p);else seg([x*.29,hy+.3,z-.3],[x*.18,hy+.24,z-.5],.11,arm,p);
     B(.18,.18,.48,pa,x*.13,hy+.02,z-.22,p);B(.16,hy+.04-fy,.16,shin,x*.15,(hy+.04+fy)/2,z-.48,p);B(.16,.08,.24,shoe,x*.15,fy,z-.54,p);
     if(o.slipper)B(.17,.03,.25,PAL.white,x*.15,fy+.05,z-.58,p)}
-  B(.14,.08,.14,PAL.skin,0,hy+.64,z,p);B(.34,.34,.34,PAL.skin,0,hy+.84,z,p);
-  if(o.hat==='straw'){const c=0xdcbc72;B(.86,.06,.86,c,0,hy+1.01,z,p);B(.6,.1,.6,c,0,hy+1.08,z,p);B(.36,.1,.36,c,0,hy+1.17,z,p);B(.14,.08,.14,c,0,hy+1.25,z,p);B(.88,.03,.06,0x9a6a3a,0,hy+1.0,z+.4,p)}
+  B(.14,.08,.14,PAL.skin,0,hy+.64,z,p);
+  // 電音三太子：大頭（會晃）、黑髮雙髻、金色頭箍、紅色彩帶、墨鏡
+  if(o.bighead){const h=new T.Group();h.position.set(0,hy+.72,z);p.add(h);p.userData.bh=h;const G=PAL.yellow,K=0x1e1a24;
+    B(.82,.78,.78,PAL.skin,0,.42,0,h);B(.86,.34,.82,K,0,.72,.02,h);B(.86,.4,.2,K,0,.5,.32,h);
+    for(const x of[-.26,.26]){B(.24,.24,.24,K,x,.98,0,h);B(.1,.1,.1,PAL.rose,x,.98,.14,h)}
+    B(.88,.1,.84,G,0,.62,.02,h);B(.16,.16,.06,PAL.rose,0,.66,-.42,h);
+    for(const x of[-.3,.3])B(.08,.5,.04,PAL.rose,x,.3,.42,h);
+    B(.62,.14,.05,K,0,.42,-.4,h);B(.12,.08,.05,0xf28a8a,-.26,.26,-.4,h);B(.12,.08,.05,0xf28a8a,.26,.26,-.4,h);
+    B(.5,.1,.42,G,0,-.02,0,h)}
+  else B(.34,.34,.34,PAL.skin,0,hy+.84,z,p);
+  if(o.bighead){}
+  else if(o.hat==='straw'){const c=0xdcbc72;B(.86,.06,.86,c,0,hy+1.01,z,p);B(.6,.1,.6,c,0,hy+1.08,z,p);B(.36,.1,.36,c,0,hy+1.17,z,p);B(.14,.08,.14,c,0,hy+1.25,z,p);B(.88,.03,.06,0x9a6a3a,0,hy+1.0,z+.4,p)}
   else{const hc=o.helm??pick(HELM);B(.44,.2,.46,hc,0,hy+1.03,z+.02,p);B(.44,.26,.12,hc,0,hy+.86,z+.19,p);B(.06,.24,.38,hc,-.21,hy+.88,z+.02,p);B(.06,.24,.38,hc,.21,hy+.88,z+.02,p);
     if(o.stripe)B(.1,.04,.48,o.stripe,0,hy+1.14,z+.02,p)}
   // 羽絨外套：一格一格鼓起來的橫條、加粗的袖子和立領
@@ -327,6 +337,12 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
   if(o.towel){B(.16,.04,.34,PAL.white,-.17,hy+.62,z,p);B(.16,.36,.04,PAL.white,-.17,hy+.45,z+.16,p);B(.17,.05,.05,PAL.blue,-.17,hy+.33,z+.17,p)}
   // 反光條（外送員）
   if(o.vest){B(.46,.06,.02,0xe8e8f0,0,hy+.44,z+.15,p);B(.46,.06,.02,0xe8e8f0,0,hy+.22,z+.15,p)}
+  // 高中生：斜背書包
+  if(o.satchel){seg([.2,hy+.6,z+.15],[-.2,hy+.08,z+.17],.06,0x2b3a6a,p);B(.4,.32,.12,0x2b3a6a,-.24,hy+.06,z+.14,p);B(.3,.06,.02,PAL.white,-.24,hy+.1,z+.21,p)}
+  // 上班族：白領子、往後飄的紅領帶、腳踏板上的公事包
+  if(o.collar)B(.32,.08,.22,PAL.white,0,hy+.62,z,p);
+  if(o.tie){const t=B(.1,.03,.44,o.tie,.1,hy+.66,z+.22,p);t.rotation.set(-.35,0,.25)}
+  if(o.case){B(.5,.34,.12,0x6a4a2a,0,.58,z-.5,p);B(.14,.06,.04,PAL.yellow,0,.77,z-.5,p)}
   if(o.coat)coat(p,z,hy,o.coat===true?pick(COATM):o.coat);
   if(o.bag??Math.random()<.45)B(.38,.44,.16,o.bagC??pick([PAL.ink,0x4a5a8a,0x6d5a4a,PAL.rose,PAL.yellow]),0,hy+.34,z+.22,p)}
 let _boxM=null;
@@ -380,6 +396,35 @@ function mobility(o){const g=new T.Group(),C=0xd94a4a;
   for(const x of[-.48,.48])for(const z of[-.56,.56])wheel(.22,.18,x,.22,z,g);
   g.userData.sh=shadow(1.1,1.8,g);
   const r=new T.Group();g.add(r);person(r,.3,{...o,hy:1.1,footY:.66,handY:1.3,handZ:-.66});g.userData.r=r;g.userData.rz=.3;g.userData.hy=1.1;return g}
+// 買菜車：前籃塞滿青菜、蔥往上冒，腳踏板放一袋水果
+function veggieBike(o){const g=scooter(0x7ac8d8,1,o),Gr=0x5ab04a;
+  B(.56,.3,.36,0xc89a5a,0,1.18,-.96,g);for(const [x,zz] of[[-.15,-.96],[.12,-.9],[0,-1.04]])B(.2,.18,.2,Gr,x,1.38,zz,g);
+  for(const x of[-.08,.06]){B(.05,.5,.05,0xe8f0d8,x,1.55,-.9,g);B(.07,.24,.07,Gr,x,1.9,-.9,g)}
+  B(.4,.26,.2,PAL.white,0,.54,-.26,g);for(const [x,c] of[[-.1,PAL.rose],[.1,0xf39a4a]])B(.14,.14,.14,c,x,.72,-.26,g);return g}
+// 復古檔車：圓大燈、水滴油箱、長坐墊、外露引擎、鍍鉻排氣管
+function retroBike(o){const g=new T.Group(),C=0xb83a3a,Cr=0xd8dce6,K=PAL.ink;
+  B(.4,.28,.62,C,0,1.0,-.34,g);B(.42,.06,.5,0xf2e6c8,0,1.06,-.34,g);B(.34,.12,.9,0x4a3428,0,.92,.32,g);
+  B(.34,.38,.46,PAL.dgray,0,.52,-.14,g);for(let i=0;i<3;i++)B(.4,.03,.4,PAL.gray,0,.44+i*.1,-.14,g);
+  const ex=B(.1,.1,1.0,Cr,.24,.36,.42,g);ex.rotation.x=-.12;B(.14,.14,.12,Cr,.24,.4,.92,g);
+  B(.3,.06,.5,C,0,.62,.76,g);B(.2,.1,.05,PAL.tail,0,.7,1.0,g);B(.26,.1,.04,PAL.white,0,.52,.98,g);
+  B(.06,.06,.6,Cr,-.16,.6,.62,g);B(.06,.06,.6,Cr,.16,.6,.62,g);
+  for(const x of[-.14,.14]){const f=B(.06,.8,.06,Cr,x,.66,-.78,g);f.rotation.x=.25}
+  B(.3,.3,.16,Cr,0,1.12,-.9,g);B(.22,.22,.04,0xfff2a8,0,1.12,-.99,g);
+  B(.84,.06,.06,Cr,0,1.3,-.66,g);for(const x of[-.36,.36]){B(.04,.3,.04,Cr,x,1.45,-.64,g);B(.12,.12,.05,Cr,x,1.62,-.62,g)}
+  wheel(.3,.1,0,.3,-.78,g);wheel(.3,.1,0,.3,.72,g);g.userData.sh=shadow(.7,2,g);
+  const r=new T.Group();g.add(r);person(r,.22,o);g.userData.r=r;g.userData.rz=.22;g.userData.hy=o.hy??.92;return g}
+// 三輪貨車：速克達後面接一個小貨斗、兩個後輪、裝滿紙箱
+function cargoBike(o){const g=scooter(0x5a8ad8,1,o),Bc=0x5a8ad8,tan=0xd8b07a;
+  B(1.3,.12,1.1,PAL.dgray,0,.62,1.5,g);for(const x of[-.62,.62])B(.06,.34,1.1,Bc,x,.84,1.5,g);B(1.3,.34,.06,Bc,0,.84,2.04,g);
+  B(.06,.06,.6,PAL.dgray,0,.56,1.0,g);B(1.5,.06,.06,PAL.dgray,0,.26,1.6,g);for(const x of[-.72,.72])wheel(.24,.14,x,.24,1.6,g);
+  for(const [x,y,zz,w] of[[-.3,.88,1.3,.5],[.3,.88,1.32,.46],[0,.88,1.78,.56],[-.18,1.24,1.5,.42],[.24,1.2,1.62,.36]]){B(w,.36,w*.9,tan,x,y,zz,g);B(w*.9,.03,.06,0xa8804a,x,y+.19,zz,g)}
+  B(.34,.08,.04,PAL.tail,-.5,.78,2.08,g);B(.34,.08,.04,PAL.tail,.5,.78,2.08,g);g.userData.sh.scale.set(1.5,3,1);return g}
+// 神轎機車：紅色車身，後架綁一座小神轎（金屋頂、紅流蘇）、兩支小令旗
+function templeBike(o){const g=scooter(0xd94a4a,1,o),R=0xd94a4a,G=PAL.yellow;
+  B(.5,.06,.5,PAL.dgray,0,1.0,.86,g);B(.42,.42,.42,R,0,1.24,.86,g);B(.26,.26,.04,0xffe08a,0,1.26,1.08,g);
+  B(.6,.08,.6,G,0,1.49,.86,g);B(.42,.12,.42,R,0,1.58,.86,g);B(.24,.1,.24,G,0,1.68,.86,g);B(.1,.16,.1,G,0,1.8,.86,g);
+  for(const x of[-.27,.27])for(const zz of[.6,1.12])B(.04,.18,.04,PAL.rose,x,1.36,zz,g);
+  for(const x of[-.3,.3]){B(.03,.9,.03,PAL.brown,x,1.5,1.12,g);B(.03,.26,.2,x<0?PAL.yellow:PAL.rose,x,1.82,1.22,g)}return g}
 function parkedScooters(){const g=new T.Group();for(const x of[-.62,0,.62]){const s=scooter(pick(SC_C));s.position.x=x;s.rotation.y=.45;g.add(s)}return g}
 function ped(){const g=new T.Group(),pa=pick(PANTS),sh=pick(SHIRT),hair=pick([PAL.ink,0x6a4a3a,0x2b2b3a,0xa06a4a]);
   const a=B(.18,.78,.2,pa,-.11,.42,0,g),b=B(.18,.78,.2,pa,.11,.42,0,g);
@@ -583,19 +628,22 @@ const oncoming=[];for(let i=0;i<4;i++){const g=Math.random()<.2?bus():car(pick(C
 const RSTYLE={def:{helm:PAL.white,stripe:PAL.rose,shirt:0xf28a4a,pants:0x4a5a8a,bag:true,bagC:PAL.ink},
   uncle:{hat:'straw',shirt:PAL.white,arm:PAL.skin,pants:0x4a5a8a,shin:PAL.skin,shoe:PAL.blue,slipper:true,towel:true,bag:false},
   auntie:{helm:0xf2e6f8,shirt:0xa83cc0,arm:0xa83cc0,pants:0x3a3448,puffer:[0xa83cc0,0xbe5ad4,0x5a1e6e],perm:true,purse:true,bag:false},
+  student:{helm:PAL.white,stripe:0x4a7ad8,shirt:PAL.white,arm:PAL.white,pants:0x2b3a6a,satchel:true,bag:false},
+  office:{helm:PAL.dgray,shirt:0x2e3448,arm:0x2e3448,pants:0x2e3448,collar:true,tie:0xd94a4a,case:true,bag:false},
+  santaizi:{bighead:true,shirt:0xd94a4a,arm:0xd94a4a,pants:PAL.yellow,shoe:0xd94a4a,bag:false},
   courier:{helm:0xf72a81,stripe:PAL.white,shirt:0xf72a81,arm:0xf72a81,pants:PAL.ink,vest:true,box:true,bag:false}};
 const P=new T.Group();scene.add(P);let PM=null,rider=null;const pCoat=new T.Group();
 function buildPlayer(rid,bid){if(PM)P.remove(PM);const ro=RSTYLE[rid]||RSTYLE.def;
-  PM=bid==='sport'?sportBike(ro):bid==='mobility'?mobility(ro):bid==='ev'?eBike(ro):scooter(PAL.rose,1,ro);
+  const BF={sport:sportBike,mobility,ev:eBike,veggie:veggieBike,retro:retroBike,cargo:cargoBike,temple:templeBike};PM=BF[bid]?BF[bid](ro):scooter(PAL.rose,1,ro);
   // 外送保溫箱：放在機車後架上
-  if(ro.box){const at={def:[1.3,.8],sport:[1.4,.86],mobility:[1.02,.94],ev:[1.3,.8]}[bid]||[1.3,.8],bx=new T.Mesh(boxG,boxMats());bx.scale.set(.66,.6,.56);bx.position.set(0,at[0],at[1]);PM.add(bx);
+  if(ro.box&&bid!=='temple'){const at={def:[1.3,.8],sport:[1.4,.86],mobility:[1.02,.94],ev:[1.3,.8],retro:[1.2,.82],cargo:[1.36,1.5]}[bid]||[1.3,.8],bx=new T.Mesh(boxG,boxMats());bx.scale.set(.66,.6,.56);bx.position.set(0,at[0],at[1]);PM.add(bx);
     B(.4,.06,.06,PAL.dgray,0,at[0]-.32,at[1]-.2,PM)}
   shadAll(PM);P.add(PM);
   P.userData.sh=PM.userData.sh;rider=PM.userData.r;
   const vis=pCoat.visible;pCoat.clear();coat(pCoat,PM.userData.rz,PM.userData.hy,COATM[0]);pCoat.visible=vis;rider.add(pCoat)}
 // ---------- 珍奶商店 ----------
-const RIDERS=[{id:'def',n:'原本騎士',p:0,d:'白色安全帽、橘色上衣'},{id:'courier',n:'深夜外送員',p:300,d:'粉紅外套、粉紅安全帽、粉紅保溫箱'},{id:'auntie',n:'紫紅羽絨大媽',p:400,d:'紫紅羽絨外套、燙捲頭髮、側背包'},{id:'uncle',n:'廟口阿伯',p:500,d:'白汗衫、藍白拖、斗笠、肩上毛巾'}];
-const BIKES=[{id:'def',n:'粉紅速克達',p:0,d:'陪你出道的第一台'},{id:'mobility',n:'阿伯代步車',p:400,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改裝運動版',p:600,d:'白黑車身、粉紅擋泥板'}];
+const RIDERS=[{id:'def',n:'原本騎士',p:0,d:'白色安全帽、橘色上衣'},{id:'courier',n:'深夜外送員',p:300,d:'粉紅外套、粉紅安全帽、粉紅保溫箱'},{id:'auntie',n:'紫紅羽絨大媽',p:400,d:'紫紅羽絨外套、燙捲頭髮、側背包'},{id:'student',n:'高中生',p:400,d:''},{id:'office',n:'西裝上班族',p:500,d:''},{id:'uncle',n:'廟口阿伯',p:500,d:'白汗衫、藍白拖、斗笠、肩上毛巾'},{id:'santaizi',n:'電音三太子',p:800,d:''}];
+const BIKES=[{id:'def',n:'粉紅速克達',p:0,d:'陪你出道的第一台'},{id:'veggie',n:'買菜車',p:400,d:''},{id:'mobility',n:'阿伯代步車',p:400,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改裝運動版',p:600,d:'白黑車身、粉紅擋泥板'},{id:'retro',n:'復古檔車',p:600,d:''},{id:'cargo',n:'三輪貨車',p:700,d:''},{id:'temple',n:'神轎機車',p:1000,d:''}];
 let shop={w:0,own:['r:def','b:def'],r:'def',b:'def'};try{const v=JSON.parse(localStorage.getItem('moto-shop'));if(v&&Array.isArray(v.own))shop=v}catch(e){}
 shop.c??=0;shop.up??={};shop.st??=0;
 const shopSave=()=>{try{localStorage.setItem('moto-shop',JSON.stringify(shop))}catch(e){}};
@@ -1084,6 +1132,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last|
   cam.position.set(tx+(s.px*.55-tx)*e+rnd(-k,k),1.7+1.6*shK+(1.2-1.6*shK+s.py*.35)*e+rnd(-k,k),tz+(6.2-tz)*e);
   cam.lookAt(s.px*.55*e,1.3-1.9*shK+(-.4+1.9*shK+s.py*.2)*e,-.3-8.7*e);
   if(s.over&&s.crash<1&&!(s.hs>0)){s.crash=Math.min(1,s.crash+dt*1.6);const c=s.crash;P.rotation.z=s.crashDir*c*1.6;P.rotation.x=-c*.6;P.position.y=Math.sin(c*Math.PI)*.9;P.position.z=c*1.2}
+  if(rider&&rider.userData.bh)rider.userData.bh.rotation.z=Math.sin(tT*7)*.14;
   const f=fovB+(s.mul-1)*14+(s.fp||0);if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}
   ren.render(scene,cam)}
 

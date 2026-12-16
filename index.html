@@ -210,7 +210,7 @@ button.g2{background:var(--mint)}
   </div></div>
   <div class="rev" id="rev" hidden><div>
     <h2>復活？</h2><div class="rcd" id="rcd">5</div>
-    <div class="btns"><button class="g2" id="revA">▶ 看廣告</button><button id="revC">雞排 15</button></div>
+    <div class="btns"><button class="g2" id="revA">▶ 看廣告</button><button id="revC">雞排 10</button></div>
     <button class="b rno" id="revN">不用</button>
   </div></div>
   <div class="ad" id="ad" hidden><div><small>廣告（測試畫面，之後換成真的廣告）</small><b id="adt">3</b></div></div>
@@ -730,7 +730,8 @@ function spawnRow(zb){
   let clean=free.slice();const ex=['cone','hole','banner'].filter(ok);
   if(ex.length&&free.length>1&&Math.random()<ramp((d-300)/2000)*.35){const l=free.find(x=>!(door&&x===0));addObj(pick(ex),l,zb);clean=clean.filter(x=>x!==l)}
   const il=pick(clean),r=Math.random();
-  if(r<.05)addItem('helmet',il,zb-9);else if(r<.08)addItem('gas',il,zb-9);else if(shop.up.mag&&r<.105)addItem('mag',il,zb-9);else if(r<.18)addItem('chick',il,zb-9);
+  const hp=[.035,.022,.015][shop.up.helm||0];// 安全帽升級越高，路上越少出現
+  if(r<hp)addItem('helmet',il,zb-9);else if(r<hp+.03)addItem('gas',il,zb-9);else if(shop.up.mag&&r<hp+.055)addItem('mag',il,zb-9);else if(r<.18)addItem('chick',il,zb-9);
   else if(r<.78)for(let i=0;i<5;i++)addItem('boba',il,zb-5-i*3)}
 
 // ---------- 任務 ----------
@@ -949,7 +950,7 @@ function affordable(){const all=[...RIDERS.map(x=>({...x,k:'r:'+x.id})),...BIKES
   if(all[0])return all[0];const u=UPS.map(upInfo).filter(x=>!x.max&&x.p<=shop.c&&x.id!=='st').sort((a,b)=>a.p-b.p);return u[0]||null}
 // 雞排道具：永久升級＋消耗品
 // 永久升級分很多級、越後面越貴；消耗品用一次就沒了
-const MAGT=[0,8,10,12,15],REVC=15;
+const MAGT=[0,8,10,12,15],REVC=10;
 const UPS=[{id:'helm',n:'安全帽耐久',lv:[20,60],d:l=>`擋 ${1+l} → ${2+l} 次`,dm:'擋 3 次'},
   {id:'gas',n:'汽油衝刺',lv:[10,25,50,100],d:l=>`衝刺 ${5+l} → ${6+l} 秒`,dm:'衝刺 9 秒'},
   {id:'mag',n:'磁鐵',lv:[20,30,60,120],d:l=>l?`磁鐵 ${MAGT[l]} → ${MAGT[l+1]} 秒`:'解鎖：自動吸珍奶',dm:'磁鐵 15 秒'},

@@ -328,7 +328,9 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
     for(const x of[-.3,.3])B(.08,.5,.04,PAL.rose,x,.3,.5,h);
     for(const x of[-.17,.17])B(.24,.15,.05,K,x,.42,-.42,h);B(.1,.04,.04,K,0,.46,-.42,h);
     B(.12,.08,.04,0xf28a8a,-.26,.24,-.41,h);B(.12,.08,.04,0xf28a8a,.26,.24,-.41,h);
-    B(.5,.1,.42,G,0,-.02,0,h)}
+    B(.5,.1,.42,G,0,-.02,0,h);
+    // 頭會轉動，自己照到自己的陰影會一直閃，所以大頭不接收陰影
+    h.traverse(m=>{if(m.isMesh){m.receiveShadow=false;m.userData.ns=1}})}
   else B(.34,.34,.34,PAL.skin,0,hy+.84,z,p);
   if(o.bighead){}
   else if(o.hat==='straw'){const c=0xdcbc72;B(.86,.06,.86,c,0,hy+1.01,z,p);B(.6,.1,.6,c,0,hy+1.08,z,p);B(.36,.1,.36,c,0,hy+1.17,z,p);B(.14,.08,.14,c,0,hy+1.25,z,p);B(.88,.03,.06,0x9a6a3a,0,hy+1.0,z+.4,p)}

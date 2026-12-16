@@ -1149,7 +1149,7 @@ addEventListener('blur',()=>{s.gas=s.brake=false;if(s.run&&!s.paused)togglePause
 
 reset();applyQ();requestAnimationFrame(loop);
 $('ovT').textContent='準備上路';renderMs();$('go').disabled=false;
-$('tapgo').textContent=touch?'點一下開始':'點一下或按空白鍵開始';
+$('tapgo').textContent='點一下開始';
 $('scr').classList.add('title');
 $('lbar').style.width='100%';setTimeout(()=>{$('load').hidden=true;$('tap').hidden=false},250);
 }

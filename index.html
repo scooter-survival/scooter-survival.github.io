@@ -782,7 +782,9 @@ function reset(){clear();
   s.next=Math.max(1,Z0-last+gap())}
   P.position.set(0,0,0);P.rotation.set(0,0,0);P.visible=true;envStep(0,true);hud()}
 const base=()=>20+12*(1-Math.exp(-s.dist/2000)); // 前面加速明顯，後面越來越緩，上限約 32
-const gap=()=>base()*Math.max(1.35,3.2-s.dist/900)*(zoneOf(s.dist+150)===1?1.25:1); // 雨天間隔再拉長
+// 第幾輪（四個場景騎完一圈＝4 公里）：第二輪起障礙更密，第三輪起車流更多
+const round=()=>Math.floor(s.dist/4000);
+const gap=()=>base()*Math.max(1.35,3.2-s.dist/900)*(zoneOf(s.dist+150)===1?1.25:1)*[1,.85,.72][Math.min(2,round())]; // 雨天間隔再拉長
 
 function addObj(kn,lane,zb){const K=KIND[kn],g=K.make(),o={K,kn,g,lane,z:zb*(1-K.k),x:LX[lane]+(K.dx||0),t:Math.random()*9};
   if(kn==='ped'&&Math.random()<.55){o.cross=true;o.x=4.4;o.tx=LX[2]}
@@ -795,12 +797,16 @@ function spawnRow(zb){
   // 難度隨距離慢慢上升：一開始每排只擋一條道、間隔長、只出簡單的障礙
   const d=s.dist,ramp=x=>Math.max(0,Math.min(1,x)),ok=k=>(UNLOCK[k]||0)<=d;
   const lanes=[0,1,2].sort(()=>Math.random()-.5);
-  const nb=Math.random()<ramp((d-350)/2500)*.4*(zoneOf(d+150)===1?.5:1)?2:1,blocked=lanes.slice(0,nb);let free=lanes.slice(nb);
+  const R=Math.min(2,Math.floor(d/4000));
+  const nb=Math.random()<ramp((d-350)/2500)*(.4+R*.12)*(zoneOf(d+150)===1?.5:1)?2:1,blocked=lanes.slice(0,nb);let free=lanes.slice(nb);
   let door=false;
   const zp=ZPOOL[zoneOf(d+150)];
   for(const l of blocked){let kn=pick(((zp&&zp[l])||POOL[l]).filter(ok));if(kn==='door'&&blocked.includes(0))kn='pcar';if(kn==='door')door=true;addObj(kn,l,zb)}
   let clean=free.slice();const ex=['cone','hole','banner'].filter(ok);
-  if(ex.length&&free.length>1&&Math.random()<ramp((d-300)/2000)*.35){const l=free.find(x=>!(door&&x===0));addObj(pick(ex),l,zb);clean=clean.filter(x=>x!==l)}
+  // 第三輪起：路上的機車會突然打方向燈切進隔壁車道
+  if(R>=2&&free.length>1&&Math.random()<.4){const pairs=[[0,1],[1,0],[1,2],[2,1]].filter(([a,b])=>free.includes(a)&&free.includes(b)&&!(door&&(a===0||b===0)));
+    if(pairs.length){const [a,b]=pick(pairs),o=addObj('slow',a,zb);o.sw={tx:LX[b],lane:b,st:0,tm:0};free=free.filter(x=>x!==a&&x!==b);clean=clean.filter(x=>x!==a&&x!==b);if(!clean.length)clean=[a]}}
+  if(ex.length&&free.length>1&&Math.random()<ramp((d-300)/2000)*(.35+R*.15)){const l=free.find(x=>!(door&&x===0));addObj(pick(ex),l,zb);clean=clean.filter(x=>x!==l)}
   const il=pick(clean),r=Math.random();
   const hp=[.035,.022,.015][shop.up.helm||0];// 安全帽升級越高，路上越少出現
   if(r<hp)addItem('helmet',il,zb-9);else if(r<hp+.03)addItem('gas',il,zb-9);else if(shop.up.mag&&r<hp+.055)addItem('mag',il,zb-9);else if(r<.18)addItem('chick',il,zb-9);
@@ -1160,6 +1166,12 @@ function update(dt){
       if(o.yield){o.x+=(home-o.x)*Math.min(1,dt*4);g.rotation.y=home>o.x?-Math.PI/2:Math.PI/2}
       else if(o.cross&&o.z>-(o.cz||30)){o.x+=(o.tx-o.x)*Math.min(1,dt*(o.cs||3.2));g.rotation.y=o.tx<o.x?Math.PI/2:-Math.PI/2;
         if(!o.warned&&Math.abs(s.px-o.tx)<1.2){o.warned=1;flash(o.kn==='bagger'?'有人衝去倒垃圾':'有人衝出來',.7)}}}
+    // 切車道的機車：先閃方向燈 0.7 秒，再斜斜切過去
+    if(o.sw&&!o.yield){const w=o.sw;
+      if(w.st===0&&o.z>-36){w.st=1;const dir=w.tx>o.x?1:-1;w.bl=B(.12,.12,.12,0xffa020,dir*.3,1.0,.78,g);B(.12,.12,.12,0xffa020,dir*.3,1.18,-.7,g).userData.bl=1;
+        if(w.lane===s.lane)flash('機車要切過來了',.8)}
+      if(w.st>=1){w.tm+=dt;g.children.forEach(m=>{if(m===w.bl||m.userData.bl)m.visible=Math.floor(w.tm*6)%2===0});
+        if(w.tm>.7){o.x+=(w.tx-o.x)*Math.min(1,dt*2.4);g.rotation.y=(w.tx-o.x)*-.25;if(Math.abs(w.tx-o.x)<.05){o.x=w.tx;g.rotation.y=0}}}}
     if(o.kn==='slow'){g.rotation.z=Math.sin(o.t*3)*.05;if(o.yield){o.x+=(3.1-o.x)*Math.min(1,dt*3);if(o.x>2.6)o.safe=true}}
     if(o.door){const d=o.door;
       if(d.st===0&&o.z>-26){d.st=1;d.tm=0;if(s.lane===1)flash('小心開門',.7)}

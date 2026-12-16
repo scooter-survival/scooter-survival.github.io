@@ -836,6 +836,7 @@ let objs=[],items=[],s={};
 function clear(){for(const o of objs)world.remove(o.g);for(const i of items)world.remove(i.g);objs=[];items=[]}
 function reset(){clear();
   s={run:false,over:false,paused:false,dist:0,pts:0,boba:0,lane:1,px:0,py:0,vy:0,duck:0,mul:1,shield:0,mag:0,revUsed:false,dbl:false,turbo:0,inv:0,hornCd:0,combo:0,comboT:0,maxCombo:0,nears:0,gas:false,brake:false,shake:0,t:0,next:0,chick:0,zone:0,nextE:2000,lastE:'',spd:0};
+  s.hadTut=!!tutLeft();
   if(tutLeft()){spawnTut(-75);for(let i=0;i<5;i++)addItem('boba',1,-30-i*3);s.next=Math.max(1,Z0+75+TGAP)}
   else{let z=-65,last=z;for(;z>=Z0;z-=gap()){spawnRow(z);last=z}
   s.next=Math.max(1,Z0-last+gap())}
@@ -1349,7 +1350,7 @@ function over(name){hideTut();s.run=false;const first=!s.over;s.over=true;
   if(sc>best){best=sc;nb=true;try{localStorage.setItem('moto-best',best)}catch(e){}}
   $('best').textContent=$('best2').textContent=best;
   $('ovT').textContent='0 分';$('stamp').hidden=!nb;
-  shop.w+=s.boba;shop.c+=s.chick;shopSave();updWallet();submitScore(sc,s.dist);s.oname=name;ovMsg();$('dbl').hidden=!(s.boba>0);
+  shop.w+=s.boba;shop.c+=s.chick;shopSave();updWallet();submitScore(sc,s.dist);logRun(sc);s.oname=name;ovMsg();$('dbl').hidden=!(s.boba>0);
   msSave();renderMs();$('go').textContent='再騎一次';setTimeout(()=>{$('ov').hidden=false;$('go').focus();countUp($('ovT'),sc,'',' 分')},first?950:150)}
 function ovMsg(){$('ovP').textContent=`${s.oname}・${Math.floor(s.dist)}m・珍奶 +${s.boba*(s.dbl?2:1)}${s.dbl?'（x2）':''}・雞排 +${s.chick}`}
 // 假廣告：之後上架時換成平台的獎勵廣告
@@ -1360,7 +1361,7 @@ function showRev(){let n=5;$('rcd').textContent=n;$('revC').disabled=shop.c<REVC
   revT=setInterval(()=>{n--;$('rcd').textContent=n;if(n<=0)revNo()},1000)}
 function revClose(){clearInterval(revT);$('rev').hidden=true}
 function revNo(){revClose();over(s.dname)}
-function revive(){revClose();s.over=false;s.run=true;s.py=0;s.vy=0;s.duck=0;s.turbo=0;s.combo=0;s.inv=2.2;s.gas=s.brake=false;P.rotation.set(0,0,0);
+function revive(){revClose();s.revived=true;s.over=false;s.run=true;s.py=0;s.vy=0;s.duck=0;s.turbo=0;s.combo=0;s.inv=2.2;s.gas=s.brake=false;P.rotation.set(0,0,0);
   for(const o of objs)if(!o.dead&&o.z>-45)knock(o);$('burst').textContent='復活！';anim('burst');grabFocus()}
 
 // ---------- 鏡頭與迴圈 ----------
@@ -1371,6 +1372,7 @@ let last=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   s.bt=Math.max(0,(s.bt||0)-dt);s.hs=Math.max(0,(s.hs||0)-dt);s.fp=Math.max(0,(s.fp||0)-dt*20);
   s.ts=(s.ts||1)+(((s.tut?(s.tut.type==='brake'?.5:.28):s.bt>0?.45:1))-(s.ts||1))*Math.min(1,dt*(s.bt>0?20:8));
+  if(s.run&&!s.paused)s.rt=(s.rt||0)+dt;
   if(s.run&&!s.paused&&!(s.hs>0)){update(dt*s.ts);if(s.run)tutStep(s.spd||20)}
   if(s.run&&!s.paused&&P.userData.petal&&Math.random()<dt*5)petal();
   if(!s.paused)debStep(s.hs>0?0:dt);
@@ -1409,6 +1411,9 @@ const BAD=['幹','靠北','操你','屌','雞掰','fuck','shit','bitch'];const b
 async function submitScore(sc,d){const el=$('ovRank');if(!pName()||sc<=0){el.hidden=true;return}el.hidden=false;el.textContent='上傳分數中…';
   try{await rpc('submit_score',{p_id:pid(),p_name:pName(),p_score:Math.floor(sc),p_dist:Math.floor(d)});const r=await rpc('get_my_rank',{p_id:pid(),p_period:'week'});
     const m=r&&r[0];el.textContent=m?`本週第 ${m.rank} 名（共 ${m.total} 人）`:'已上傳'}catch(e){el.textContent='排行榜連不上，這局分數沒有上傳'}}
+// 後台用：每局結束送一筆摘要（玩多久、騎多遠、撞到什麼、在哪個場景），失敗就算了，不影響遊戲
+function logRun(sc){try{rpc('log_run',{p:{pid:pid(),dur:Math.round((s.rt||0)*10)/10,dist:Math.floor(s.dist),score:Math.floor(sc),death:String(s.oname||''),zone:s.zone||0,
+  round:Math.floor(s.dist/4000),revived:!!s.revived,tutorial:!!s.hadTut,device:touch?'mobile':'desktop',rider:shop.r,bike:shop.b}}).catch(()=>{})}catch(e){}}
 let lbP='week';
 async function loadLb(){$('lbW').classList.toggle('on',lbP==='week');$('lbA').classList.toggle('on',lbP==='all');const L=$('lbL'),M=$('lbM');L.textContent='';M.textContent='讀取中…';
   try{const rows=await rpc('get_leaderboard',{p_period:lbP,p_limit:50,p_me:pid()});M.textContent=rows.length?'':'還沒有人上榜，快去騎一局！';

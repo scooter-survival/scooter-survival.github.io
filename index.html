@@ -163,7 +163,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @media (min-aspect-ratio:5/4) and (min-width:700px){
   .shop{left:auto;top:0;width:min(420px,44vw);padding:0;align-items:stretch}
   .shop>div{width:100%;max-height:none;height:100%;border-radius:18px 0 0 18px;border-bottom:4px solid #3a3448;border-right:0;padding:16px;display:flex;flex-direction:column;animation:side .35s cubic-bezier(.3,1.3,.5,1)}
-  .shop .sgrid{grid-template-columns:repeat(3,minmax(0,1fr));overflow:auto;flex:1;align-content:start}
+  .shop .sgrid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;flex:1;align-content:start}
   .shop .it{min-height:74px}}
 @keyframes side{from{transform:translateX(100%)}}
 .shd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:22px;color:var(--rose)}
@@ -175,11 +175,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .it small{font-size:12px;color:#6d6880;line-height:1.3}.it .pr{margin-top:auto;font-size:13px;color:var(--rose)}
 .it.sel{background:#fff3c4;outline:3px solid var(--rose);outline-offset:-1px}
 .ico{height:1.15em;width:auto;vertical-align:-.2em;margin-right:2px;image-rendering:pixelated}
-.sgrid .it{position:relative;align-items:center;text-align:center;min-height:0;padding:6px}
+.sgrid .it{position:relative}
 .it .th{width:100%;max-width:120px;aspect-ratio:1;object-fit:contain}
 .it.eq{box-shadow:0 0 0 3px #5ab04a inset,0 4px 0 var(--edge)}
-.it .lv,.it .cnt{position:absolute;top:5px;left:6px;font-style:normal;font-size:12px;background:var(--rose);color:#fff;border-radius:6px;padding:0 5px}
-.it .cnt{left:auto;right:6px;background:#3a3448}
+.it .lv,.it .cnt{position:absolute;top:5px;right:6px;font-style:normal;font-size:12px;background:var(--rose);color:#fff;border-radius:6px;padding:0 5px}
+.it .cnt{top:auto;bottom:6px;background:#3a3448}
 .it .pr{font-size:15px}
 #sact:disabled{background:#d8d6e0;color:#6d6880;cursor:default}
 .a2hs{margin:14px 0 0;font-size:13px;color:var(--mute)}.a2hs[hidden]{display:none}
@@ -1055,13 +1055,13 @@ function thumb(kind,id){const k=kind+':'+id;if(THC[k])return THC[k];
 function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r');$('tabB').classList.toggle('on',shopTab==='b');$('tabU').classList.toggle('on',shopTab==='u');
   if(shopTab==='u'){const cur=prev??'helm',L=UPS.map(upInfo);
     $('sgrid').innerHTML=L.map(it=>{const n=it.use?(shop[it.use]||0):0,lv=it.use?'':(it.max?'MAX':'Lv'+((shop.up[it.id]||0)+1));
-      return `<button class="it${it.id===cur?' sel':''}" data-id="${it.id}" title="${it.n}" aria-label="${it.n}"><img class="th" src="${thumb('u',it.id)}" alt="">${n?`<i class="cnt">x${n}</i>`:''}${lv?`<i class="lv">${lv}</i>`:''}<small>${it.d}</small><span class="pr">${it.max?'✓':icC(it.p)}</span></button>`}).join('');
+      return `<button class="it${it.id===cur?' sel':''}" data-id="${it.id}" title="${it.n}" aria-label="${it.n}"><span>${it.n}</span>${n?`<i class="cnt">x${n}</i>`:''}${lv?`<i class="lv">${lv}</i>`:''}<small>${it.d}</small><span class="pr">${it.max?'✓':icC(it.p)}</span></button>`}).join('');
     const it=L.find(x=>x.id===cur),a=$('sact');
     if(it.max){a.textContent='已升滿';a.disabled=true}else if(shop.c>=it.p){a.innerHTML='購買 '+icC(it.p);a.disabled=false}else{a.innerHTML='還差 '+icC(it.p-shop.c);a.disabled=true}
     return}
   const L=shopList(),cur=prev??shop[shopTab];
   $('sgrid').innerHTML=L.map(it=>{const own=shop.own.includes(shopTab+':'+it.id),eq=shop[shopTab]===it.id;
-    return `<button class="it${it.id===cur?' sel':''}${eq?' eq':''}" data-id="${it.id}" title="${it.n}" aria-label="${it.n}"><img class="th" src="${thumb(shopTab,it.id)}" alt=""><span class="pr">${own?'✓':icB(it.p)}</span></button>`}).join('');
+    return `<button class="it${it.id===cur?' sel':''}${eq?' eq':''}" data-id="${it.id}" title="${it.n}" aria-label="${it.n}"><span>${it.n}</span><span class="pr">${eq?'使用中':own?'已擁有':icB(it.p)}</span></button>`}).join('');
   const it=L.find(x=>x.id===cur),own=shop.own.includes(shopTab+':'+cur),eq=shop[shopTab]===cur,a=$('sact');
   if(eq){a.textContent='使用中';a.disabled=true}else if(own){a.textContent='使用';a.disabled=false}
   else if(shop.w>=it.p){a.innerHTML='購買 '+icB(it.p);a.disabled=false}else{a.innerHTML='還差 '+icB(it.p-shop.w);a.disabled=true}}

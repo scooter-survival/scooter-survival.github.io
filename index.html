@@ -210,7 +210,7 @@ button.g2{background:var(--mint)}
   </div></div>
   <div class="rev" id="rev" hidden><div>
     <h2>復活？</h2><div class="rcd" id="rcd">5</div>
-    <div class="btns"><button class="g2" id="revA">▶ 看廣告</button><button id="revC">雞排 5</button></div>
+    <div class="btns"><button class="g2" id="revA">▶ 看廣告</button><button id="revC">雞排 15</button></div>
     <button class="b rno" id="revN">不用</button>
   </div></div>
   <div class="ad" id="ad" hidden><div><small>廣告（測試畫面，之後換成真的廣告）</small><b id="adt">3</b></div></div>
@@ -670,7 +670,9 @@ function buildPlayer(rid,bid){if(PM)P.remove(PM);const ro=RSTYLE[rid]||RSTYLE.de
 const RIDERS=[{id:'def',n:'原本騎士',p:0,d:'白色安全帽、橘色上衣'},{id:'courier',n:'深夜外送員',p:300,d:'粉紅外套、粉紅安全帽、粉紅保溫箱'},{id:'auntie',n:'紫紅羽絨大媽',p:400,d:'紫紅羽絨外套、燙捲頭髮、側背包'},{id:'student',n:'高中生',p:400,d:''},{id:'office',n:'西裝上班族',p:500,d:''},{id:'uncle',n:'廟口阿伯',p:500,d:'白汗衫、藍白拖、斗笠、肩上毛巾'},{id:'santaizi',n:'電音三太子',p:800,d:''}];
 const BIKES=[{id:'def',n:'粉紅速克達',p:0,d:'陪你出道的第一台'},{id:'veggie',n:'買菜車',p:400,d:''},{id:'mobility',n:'阿伯代步車',p:400,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改裝運動版',p:600,d:'白黑車身、粉紅擋泥板'},{id:'retro',n:'復古檔車',p:600,d:''},{id:'cargo',n:'三輪貨車',p:700,d:''},{id:'temple',n:'神轎機車',p:1000,d:''}];
 let shop={w:0,own:['r:def','b:def'],r:'def',b:'def'};try{const v=JSON.parse(localStorage.getItem('moto-shop'));if(v&&Array.isArray(v.own))shop=v}catch(e){}
-shop.c??=0;shop.up??={};shop.st??=0;
+shop.c??=0;shop.up??={};shop.st??=0;shop.sb??=0;
+// 舊版存檔：汽油每級 +2 秒 → 新版每級 +1 秒
+if((shop.v||1)<2){if(shop.up.gas)shop.up.gas*=2;shop.v=2}
 const shopSave=()=>{try{localStorage.setItem('moto-shop',JSON.stringify(shop))}catch(e){}};
 let shopTab='r',prev=null,shopFrom='title',pv={r:null,b:null};
 buildPlayer(shop.r,shop.b);
@@ -946,12 +948,15 @@ function irisRestart(){const i=$('iris');i.classList.remove('open');anim('iris',
 function affordable(){const all=[...RIDERS.map(x=>({...x,k:'r:'+x.id})),...BIKES.map(x=>({...x,k:'b:'+x.id}))].filter(x=>x.p>0&&!shop.own.includes(x.k)&&x.p<=shop.w).sort((a,b)=>a.p-b.p);
   if(all[0])return all[0];const u=UPS.map(upInfo).filter(x=>!x.max&&x.p<=shop.c&&x.id!=='st').sort((a,b)=>a.p-b.p);return u[0]||null}
 // 雞排道具：永久升級＋消耗品
-const UPS=[{id:'helm',n:'雙層安全帽',lv:[15],d:['安全帽擋 2 次']},
-  {id:'gas',n:'汽油升級',lv:[10,15],d:['衝刺 5→7 秒','衝刺 7→9 秒']},
-  {id:'mag',n:'磁鐵',lv:[20],d:['自動吸珍奶']},
-  {id:'st',n:'開局安全帽',lv:[3],d:['開局戴安全帽'],use:1}];
-function upInfo(u){if(u.use)return{...u,p:u.lv[0],d:u.d[0],tag:(shop.st?`有 ${shop.st}・`:'')+'雞排 '+u.lv[0]};
-  const l=shop.up[u.id]||0,max=l>=u.lv.length;return{...u,p:u.lv[l],max,d:max?(u.id==='gas'?'衝刺 9 秒':u.d[u.d.length-1]):u.d[l],tag:max?'已升滿':(u.lv.length>1?`Lv${l+1}・`:'')+'雞排 '+u.lv[l]}}
+// 永久升級分很多級、越後面越貴；消耗品用一次就沒了
+const MAGT=[0,8,10,12,15],REVC=15;
+const UPS=[{id:'helm',n:'安全帽耐久',lv:[20,60],d:l=>`擋 ${1+l} → ${2+l} 次`,dm:'擋 3 次'},
+  {id:'gas',n:'汽油衝刺',lv:[10,25,50,100],d:l=>`衝刺 ${5+l} → ${6+l} 秒`,dm:'衝刺 9 秒'},
+  {id:'mag',n:'磁鐵',lv:[20,30,60,120],d:l=>l?`磁鐵 ${MAGT[l]} → ${MAGT[l+1]} 秒`:'解鎖：自動吸珍奶',dm:'磁鐵 15 秒'},
+  {id:'st',n:'開局安全帽',lv:[8],d:()=>'開局戴安全帽',use:'st'},
+  {id:'sb',n:'開局衝刺',lv:[12],d:()=>'開局直接衝刺',use:'sb'}];
+function upInfo(u){if(u.use){const n=shop[u.use]||0;return{...u,p:u.lv[0],d:u.d(),tag:(n?`有 ${n}・`:'')+'雞排 '+u.lv[0]}}
+  const l=shop.up[u.id]||0,max=l>=u.lv.length;return{...u,p:u.lv[l],max,d:max?u.dm:u.d(l),tag:max?'已升滿':`Lv${l+1}・雞排 `+u.lv[l]}}
 function updWallet(){$('wal2').textContent=$('wal3').textContent=$('swal').textContent=shop.w;$('cwal').textContent=$('cwal2').textContent=$('cwal3').textContent=shop.c;const a=affordable();$('badge').hidden=!a;
   $('shint').hidden=!a;$('shopO').classList.toggle('pulse',!!a);if(a)$('shint').textContent=`可以買「${a.n}」了`}
 function shopList(){return shopTab==='r'?RIDERS:BIKES}
@@ -973,7 +978,7 @@ function openShop(from){shopFrom=from;$('ov').hidden=true;$('tap').hidden=true;t
   P.position.set(0,0,0);P.rotation.set(0,0,0);s.px=0;s.py=0;prev=null;pv={r:null,b:null};renderShop();preview();$('shop').hidden=false}
 function closeShop(){$('shop').hidden=true;prev=null;buildPlayer(shop.r,shop.b);updWallet();if(shopFrom==='over')$('ov').hidden=false;else $('tap').hidden=false}
 function shopAct(){if(shopTab==='u'){const it=upInfo(UPS.find(x=>x.id===(prev??'helm')));if(it.max||shop.c<it.p)return;shop.c-=it.p;
-    if(it.use)shop.st++;else shop.up[it.id]=(shop.up[it.id]||0)+1;shopSave();sfx.power();pop('買到了！');renderShop();return}
+    if(it.use)shop[it.use]=(shop[it.use]||0)+1;else shop.up[it.id]=(shop.up[it.id]||0)+1;shopSave();sfx.power();pop('買到了！');renderShop();return}
   const L=shopList(),id=prev??shop[shopTab],it=L.find(x=>x.id===id),key=shopTab+':'+id;
   if(!shop.own.includes(key)){if(shop.w<it.p)return;shop.w-=it.p;shop.own.push(key);sfx.power();pop('買到了！')}
   shop[shopTab]=id;shopSave();renderShop();preview()}
@@ -1092,10 +1097,10 @@ function update(dt){
 function grab(k){s.pts+=ITEM[k].pts;
   if(k==='boba'){s.boba++;sfx.coin();ev('boba');ev('bobaRun',s.boba)}
   else if(k==='chick'){s.chick++;sfx.coin();pop('雞排 +30');ev('chick')}
-  else if(k==='helmet'){s.shield=helmN();sfx.power();pop(s.shield>1?'雙層安全帽':'安全帽')}
-  else if(k==='mag'){s.mag=8;sfx.power();pop('磁鐵！自動吸珍奶')}
-  else{s.turbo=5+2*(shop.up.gas||0);sfx.power();pop('衝刺！')}}
-const helmN=()=>shop.up.helm?2:1;
+  else if(k==='helmet'){s.shield=helmN();sfx.power();pop(s.shield>1?`安全帽 x${s.shield}`:'安全帽')}
+  else if(k==='mag'){s.mag=MAGT[shop.up.mag||1];sfx.power();pop('磁鐵！自動吸珍奶')}
+  else{s.turbo=5+(shop.up.gas||0);sfx.power();pop('衝刺！')}}
+const helmN=()=>1+(shop.up.helm||0);
 function hit(o,name){
   if(o.tut){knock(o);s.inv=1.2;hideTut();sfx.hit();pop('沒關係，再試一次');return}
   if(s.turbo>0){knock(o);s.pts+=5;ev('gas');return}
@@ -1116,7 +1121,7 @@ function hud(sp=base()){const h=[Math.floor(s.dist),score(),Math.round(Math.min(
   $('chick').textContent=s.chick;$('next').textContent=`→ ${ZONES[(s.zone+1)%4].n} ${Math.ceil((1000-s.dist%1000)/10)*10}m`;
   $('combo').hidden=s.combo<2;$('combo').textContent='x'+s.combo+' 連擊';
   $('score').textContent=score();$('kmh').textContent=Math.round(Math.min(150,sp*2.6+8));$('boba').textContent=s.boba;
-  $('shield').hidden=!s.shield;$('shield').textContent=s.shield>1?'安全帽 x2':'安全帽';$('magp').hidden=s.mag<=0;$('magp').textContent='磁鐵 '+Math.ceil(Math.max(0,s.mag));$('turbo').hidden=s.turbo<=0;$('turbo').textContent='衝刺 '+Math.ceil(Math.max(0,s.turbo))}
+  $('shield').hidden=!s.shield;$('shield').textContent=s.shield>1?'安全帽 x'+s.shield:'安全帽';$('magp').hidden=s.mag<=0;$('magp').textContent='磁鐵 '+Math.ceil(Math.max(0,s.mag));$('turbo').hidden=s.turbo<=0;$('turbo').textContent='衝刺 '+Math.ceil(Math.max(0,s.turbo))}
 function over(name){hideTut();s.run=false;const first=!s.over;s.over=true;
   if(first){s.crash=0;s.crashDir=Math.random()<.5?-1:1;s.hs=.14;anim('whit');anim('hurt');s.shake=Math.max(s.shake,.85);sfx.crash();burstDebris(s.px,s.py+.5,-.6,16,DEBC);if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}}
   if(!s.revUsed&&s.dist>=300){s.revUsed=true;s.dname=name;setTimeout(showRev,750);return}
@@ -1131,7 +1136,7 @@ function ovMsg(){$('ovP').textContent=`${s.oname}・${Math.floor(s.dist)}m・珍
 function fakeAd(done){let n=3;$('adt').textContent=n;$('ad').hidden=false;const t=setInterval(()=>{n--;$('adt').textContent=n;if(n<=0){clearInterval(t);$('ad').hidden=true;done()}},1000)}
 // 撞車後 5 秒內可以選擇復活（每局一次，騎超過 300 公尺才有）
 let revT=null;
-function showRev(){let n=5;$('rcd').textContent=n;$('revC').disabled=shop.c<5;$('revC').textContent=shop.c<5?`雞排不夠（${shop.c}/5）`:'雞排 5';$('rev').hidden=false;
+function showRev(){let n=5;$('rcd').textContent=n;$('revC').disabled=shop.c<REVC;$('revC').textContent=shop.c<REVC?`雞排不夠（${shop.c}/${REVC}）`:'雞排 '+REVC;$('rev').hidden=false;
   revT=setInterval(()=>{n--;$('rcd').textContent=n;if(n<=0)revNo()},1000)}
 function revClose(){clearInterval(revT);$('rev').hidden=true}
 function revNo(){revClose();over(s.dname)}
@@ -1166,7 +1171,8 @@ function start(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioCont
   for(const m of ms.cur)if(MDEF[m.id].run&&!m.done)m.p=0;
   reset();s.run=true;renderMs();$('ov').hidden=true;$('shint').hidden=true;$('tap').hidden=true;hideTut();
   if(title){title=false;$('scr').classList.remove('title')}$('burst').textContent='出發！';anim('burst');$('dbl').hidden=true;
-  if(shop.st>0){shop.st--;shopSave();s.shield=helmN();setTimeout(()=>pop('開局安全帽'),900)}$('pause').textContent='Ⅱ';grabFocus();
+  if(shop.st>0){shop.st--;shopSave();s.shield=helmN();setTimeout(()=>pop('開局安全帽'),900)}
+  if(shop.sb>0&&!tutLeft()){shop.sb--;shopSave();s.turbo=6;setTimeout(()=>pop('開局衝刺！'),1100)}$('pause').textContent='Ⅱ';grabFocus();
   // 桌機上開跑 4 秒都沒收到按鍵，就提示先點畫面
   if(matchMedia('(hover:hover)').matches){keyUsed=false;setTimeout(()=>{if(s.run&&!keyUsed)flash('先點一下畫面再用鍵盤',2.5)},4000)}}
 function togglePause(){if(!s.run)return;$('shopO').hidden=true;$('shint').hidden=true;s.paused=!s.paused;$('pause').textContent=s.paused?'▶':'Ⅱ';
@@ -1179,7 +1185,7 @@ $('shopO').addEventListener('click',()=>openShop('over'));$('shint').addEventLis
 $('retut').addEventListener('click',()=>{tut={};try{localStorage.removeItem('moto-tut')}catch(e){}irisRestart()});
 $('sclose').addEventListener('click',closeShop);
 $('revA').addEventListener('click',()=>{clearInterval(revT);fakeAd(revive)});
-$('revC').addEventListener('click',()=>{if(shop.c<5)return;shop.c-=5;shopSave();updWallet();revive()});
+$('revC').addEventListener('click',()=>{if(shop.c<REVC)return;shop.c-=REVC;shopSave();updWallet();revive()});
 $('revN').addEventListener('click',revNo);
 $('dbl').addEventListener('click',()=>{$('dbl').hidden=true;fakeAd(()=>{if(s.dbl)return;s.dbl=true;shop.w+=s.boba;shopSave();updWallet();ovMsg();pop('珍奶加倍！')})});$('sact').addEventListener('click',shopAct);
 for(const [id,t] of[['tabR','r'],['tabB','b'],['tabU','u']])$(id).addEventListener('click',()=>{shopTab=t;prev=pv[t]??null;renderShop();preview()});

@@ -365,9 +365,8 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
     for(const x of[-1,1])B(.13,.13,.06,PAL.white,x*.335,hy+.36,hZ+.12,p)}
   // 高中生：斜背書包
   if(o.satchel){const S=0x2b3a6a;seg([.2,hy+.6,z+.15],[-.2,hy+.08,z+.17],.06,S,p);seg([.2,hy+.6,z-.16],[-.22,hy+.08,z-.16],.06,S,p);B(.08,.05,.34,S,.2,hy+.62,z,p);seg([-.22,hy+.08,z-.16],[-.24,hy+.08,z+.14],.06,S,p);B(.4,.32,.12,0x2b3a6a,-.24,hy+.06,z+.14,p);B(.3,.06,.02,PAL.white,-.24,hy+.1,z+.21,p)}
-  // 上班族：白領子、往後飄的紅領帶、腳踏板上的公事包
+  // 上班族：白領子、腳踏板上的公事包
   if(o.collar)B(.32,.08,.22,PAL.white,0,hy+.62,z,p);
-  if(o.tie){const t=B(.1,.03,.44,o.tie,.1,hy+.66,z+.22,p);t.rotation.set(-.35,0,.25)}
   if(o.case){B(.5,.34,.12,0x6a4a2a,0,.58,z-.5,p);B(.14,.06,.04,PAL.yellow,0,.77,z-.5,p)}
   if(o.coat)coat(p,z,hy,o.coat===true?pick(COATM):o.coat);
   if(o.bag??Math.random()<.45)B(.38,.44,.16,o.bagC??pick([PAL.ink,0x4a5a8a,0x6d5a4a,PAL.rose,PAL.yellow]),0,hy+.34,z+.22,p)}

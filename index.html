@@ -190,6 +190,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .rno{margin-top:10px;min-height:38px;font-size:14px;background:#fffdf6}
 button.g2{background:var(--mint)}
 .ad{background:#111;color:#fff;z-index:40}.ad>div{display:flex;flex-direction:column;align-items:center;gap:12px}.ad small{opacity:.7}.ad b{font-size:64px}
+.acctc{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));min-height:44px;padding:6px 14px;font-size:16px;background:#fffdf6;animation:popin .4s .95s cubic-bezier(.3,1.6,.5,1) both}
+.rev[hidden]{display:none}.rev h3{margin:14px 0 2px;font-size:16px}.nsub{margin:0 0 10px;font-size:13px;color:#6d6880}
+.nin{width:100%;box-sizing:border-box;font:inherit;font-size:20px;text-align:center;padding:10px;border:3px solid #3a3448;border-radius:12px;background:#fffdf6;color:var(--ink)}
+.nrow{display:flex;gap:8px}.nrow .nin{flex:1}.nrow button{min-height:0}
+.nerr{min-height:1.2em;margin:4px 0;font-size:13px;color:var(--rose)}
+.ncode{width:100%;box-sizing:border-box;height:72px;font:12px/1.3 monospace;padding:8px;border:2px solid #3a3448;border-radius:10px;background:#fffdf6;color:var(--ink);resize:none;word-break:break-all}
 .help h4{margin:4px 0 0;font-size:16px;color:var(--rose)}
 .help p{color:var(--ink);margin:0}.help b{color:var(--blue)}
 </style>
@@ -213,7 +219,26 @@ button.g2{background:var(--mint)}
     <h1 class="logo">機車道生存戰</h1>
     <span class="bestl">最佳 <span id="best2">0</span></span><span hidden><span id="wal2"></span><span id="cwal2"></span></span>
     <p class="tapgo" id="tapgo">點一下開始</p>
+    <button class="acctc" id="acctB" hidden>👤 <span id="acctNm"></span></button>
     <button class="shopc" id="shopT"><span>商店</span><small><img class="ico ib" alt="珍奶"><span id="wal3">0</span> <img class="ico ic" alt="雞排"><span id="cwal3">0</span></small><i class="badge" id="badge" hidden>!</i></button>
+  </div></div>
+  <div class="rev" id="nameD" hidden><div>
+    <h2>幫你的騎士取個名字</h2>
+    <p class="nsub">名字就是你的帳號，也會印在你的車牌上</p>
+    <input class="nin" id="nameI" maxlength="8" placeholder="最多 8 個字" autocomplete="off" enterkeyhint="go">
+    <p class="nerr" id="nameE"></p>
+    <div class="btns"><button class="g2" id="nameOk">上路</button></div>
+    <button class="b rno" id="nameHas">我已經有帳號了（換手機）</button>
+  </div></div>
+  <div class="rev" id="acctD" hidden><div>
+    <h2>我的帳號</h2>
+    <div class="nrow"><input class="nin" id="acctI" maxlength="8" autocomplete="off"><button id="acctRen">改名</button></div>
+    <p class="nerr" id="acctE"></p>
+    <h3>換手機</h3>
+    <p class="nsub">在舊手機按「複製轉移碼」，到新手機貼上，就能接著玩（珍奶、雞排、造型、任務都會帶過去）</p>
+    <textarea class="ncode" id="acctT" placeholder="在這裡貼上轉移碼" spellcheck="false"></textarea>
+    <div class="btns"><button class="g2" id="acctCp">複製轉移碼</button><button id="acctIm">讀取轉移碼</button></div>
+    <button class="b rno" id="acctX">關閉</button>
   </div></div>
   <div class="rev" id="rev" hidden><div>
     <h2>復活？</h2><div class="rcd" id="rcd">5</div>
@@ -726,6 +751,12 @@ const RSTYLE={def:{helm:PAL.white,stripe:PAL.rose,shirt:0xf28a4a,pants:0x4a5a8a,
   florist:{helm:0x9fe0c8,shirt:0xfff4e6,upper:0xfff4e6,arm:PAL.skin,pants:0x7a5a4a,shoe:0x5a7a4a,hairBack:0x6a4a3a,flowers:true,bag:false},
   courier:{helm:0xf72a81,stripe:PAL.white,shirt:0xf72a81,arm:0xf72a81,pants:PAL.ink,vest:true,box:true,bag:false}};
 const P=new T.Group();scene.add(P);let PM=null,rider=null;const pCoat=new T.Group();
+// ---------- 帳號：取個名字就是帳號（存在這台裝置），換手機用轉移碼 ----------
+const pName=()=>{try{return localStorage.getItem('moto-name')||''}catch(e){return ''}};
+const PLATE={sport:[.5,1.02],ev:[.48,.99],retro:[.52,1.0],cargo:[.84,2.07],mobility:[.5,.76]};
+const _pt={};function plateTex(n){n=n||'';if(_pt[n])return _pt[n];return _pt[n]=canvasTex(168,68,(g,w,h)=>{g.fillStyle='#f7f5ef';g.fillRect(0,0,w,h);g.strokeStyle='#3a3448';g.lineWidth=5;g.strokeRect(3,3,w-6,h-6);
+  g.fillStyle='#3a3448';g.textAlign='center';g.textBaseline='middle';let f=40;g.font=FONT(f);while(((g.measureText(n)||{}).width||0)>w-20&&f>16){f-=2;g.font=FONT(f)}g.fillText(n,w/2,h/2+2)})}
+function cleanName(v){return (v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8)}
 // 騎士＋機車組合起來（玩家、商店縮圖共用）；後架和前籃的配件也在這裡加
 const BFN={sport:sportBike,mobility,ev:eBike,veggie:veggieBike,retro:retroBike,cargo:cargoBike,temple:templeBike,macaron:macaronBike,duck:duckBike,cloud:cloudBike};
 const RACK={def:[1.3,.8],sport:[1.4,.86],mobility:[1.02,.94],ev:[1.3,.8],retro:[1.2,.82],cargo:[1.36,1.5]};
@@ -745,6 +776,7 @@ function makeRig(rid,bid,noRider){const ro=RSTYLE[rid]||RSTYLE.def,g=BFN[bid]?BF
 function buildPlayer(rid,bid){if(PM)P.remove(PM);const ro=RSTYLE[rid]||RSTYLE.def;
   WAG.length=0;wagOn=true;PM=makeRig(rid,bid);wagOn=false;
   P.userData.petal=ro.flowers&&bid!=='temple'?(RACK[bid]||[1.3,.8]):null;
+  const pp=PLATE[bid]||[.5,.83],pl=new T.Mesh(new T.PlaneGeometry(.42,.17),new T.MeshLambertMaterial({map:plateTex(pName())}));pl.position.set(0,pp[0],pp[1]+.015);PM.add(pl);
   P.add(PM);
   P.userData.sh=PM.userData.sh;rider=PM.userData.r;
   const vis=pCoat.visible;pCoat.clear();coat(pCoat,PM.userData.rz,PM.userData.hy,COATM[0]);pCoat.visible=vis;rider.add(pCoat)}
@@ -1353,6 +1385,29 @@ function togglePause(){if(!s.run)return;$('shopO').hidden=true;$('shint').hidden
   if(s.paused){$('ovT').textContent='暫停中';$('ovP').textContent='';$('go').textContent='繼續'}
   $('ov').hidden=!s.paused}
 $('go').addEventListener('click',()=>{if(s.paused)togglePause();else if(s.over)irisRestart();else start()});
+// 帳號畫面
+const AKEYS=['moto-name','moto-best','moto-shop','moto-ms','moto-tut','moto-bgm','moto-q'];
+const ck=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%1679616;return h.toString(36)};
+function exportCode(){const o={};for(const k of AKEYS){const v=localStorage.getItem(k);if(v!=null)o[k]=v}const j=JSON.stringify(o);return 'MOTO1-'+btoa(unescape(encodeURIComponent(j)))+'-'+ck(j)}
+function importCode(str){const m=/MOTO1-([A-Za-z0-9+/=]+)-([0-9a-z]+)/.exec((str||'').replace(/\s/g,''));if(!m)return '轉移碼格式不對，請整串複製貼上';
+  let j;try{j=decodeURIComponent(escape(atob(m[1])))}catch(e){return '轉移碼讀不出來，請重新複製'}if(ck(j)!==m[2])return '轉移碼少了一段，請整串重新複製';
+  let o;try{o=JSON.parse(j)}catch(e){return '轉移碼讀不出來'}if(!o['moto-name'])return '這組轉移碼沒有帳號名字';
+  for(const k of AKEYS){if(typeof o[k]==='string')localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}location.reload();return ''}
+function showAcct(){$('acctI').value=pName();$('acctE').textContent='';$('acctT').value='';$('acctIm').dataset.sure='';$('acctIm').textContent='讀取轉移碼';$('acctD').hidden=false;$('tap').hidden=true;$('nameD').hidden=true}
+function updAcct(){const n=pName();$('acctNm').textContent=n;$('acctB').hidden=!n}
+function setName(inp,err){const n=cleanName($(inp).value);if(!n){$(err).textContent='請輸入名字';return false}try{localStorage.setItem('moto-name',n)}catch(e){}buildPlayer(shop.r,shop.b);updAcct();return true}
+$('nameOk').addEventListener('click',()=>{if(setName('nameI','nameE')){$('nameD').hidden=true;$('tap').hidden=false}});
+$('nameI').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameOk').click()});
+$('nameHas').addEventListener('click',()=>{showAcct();$('acctT').focus()});
+$('acctB').addEventListener('click',showAcct);
+$('acctRen').addEventListener('click',()=>{if(setName('acctI','acctE'))$('acctE').textContent='改好了'});
+$('acctCp').addEventListener('click',async()=>{if(!pName()){$('acctE').textContent='先取個名字再產生轉移碼';return}const c=exportCode();$('acctT').value=c;$('acctT').select();
+  try{await navigator.clipboard.writeText(c);$('acctE').textContent='轉移碼已複製，到新手機貼上就好'}catch(e){$('acctE').textContent='請長按上面的轉移碼，全選後複製'}});
+$('acctIm').addEventListener('click',()=>{const b=$('acctIm'),v=$('acctT').value;if(!v.trim()){$('acctE').textContent='先貼上轉移碼';return}
+  if(pName()&&!b.dataset.sure){b.dataset.sure='1';b.textContent='確定蓋掉這台的進度？';$('acctE').textContent='讀取後，這台裝置現在的進度會被換掉';return}
+  const r=importCode(v);if(r){$('acctE').textContent=r;b.dataset.sure='';b.textContent='讀取轉移碼'}});
+$('acctX').addEventListener('click',()=>{$('acctD').hidden=true;if(pName())$('tap').hidden=false;else $('nameD').hidden=false});
+updAcct();
 $('tap').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();start()});
 $('shopT').addEventListener('pointerdown',e=>e.stopPropagation());$('shopT').addEventListener('click',e=>{e.stopPropagation();openShop('title')});
 $('shopO').addEventListener('click',()=>openShop('over'));$('shint').addEventListener('click',()=>openShop('over'));
@@ -1376,10 +1431,10 @@ const KEYK={arrowleft:'ArrowLeft',arrowright:'ArrowRight',arrowup:'ArrowUp',arro
 const CODES=new Set(Object.values(KEYC));
 const code=e=>(CODES.has(e.code)?e.code:'')||KEYK[(e.key||'').toLowerCase()]||KEYC[e.keyCode]||'';
 let keyUsed=false;
-function onKey(e){const c=code(e);if(!c)return;keyUsed=true;
+function onKey(e){if(/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;const c=code(e);if(!c)return;keyUsed=true;
   if(c==='KeyM'&&!e.repeat){setBgm(!bg.on);return}
   if(!$('shop').hidden){if(c==='Escape'&&!e.repeat)closeShop();return}
-  if(!$('rev').hidden||!$('ad').hidden){e.preventDefault();return}
+  if(!$('rev').hidden||!$('ad').hidden||!$('nameD').hidden||!$('acctD').hidden){if(!$('rev').hidden||!$('ad').hidden)e.preventDefault();return}
   if(!s.run&&!s.paused){if(!$('tap').hidden&&c!=='KeyP'&&c!=='Escape'){e.preventDefault();start();return}if((c==='Enter'||c==='Space')&&!$('go').disabled&&!$('ov').hidden){e.preventDefault();s.over?irisRestart():start()}return}
   const map={ArrowLeft:()=>lane(-1),KeyA:()=>lane(-1),ArrowRight:()=>lane(1),KeyD:()=>lane(1),ArrowUp:jump,KeyW:jump,ArrowDown:duck,KeyS:duck,Space:horn,KeyH:horn};
   e.preventDefault();
@@ -1387,7 +1442,7 @@ function onKey(e){const c=code(e);if(!c)return;keyUsed=true;
   else if(c==='KeyX')s.gas=true;else if(c==='KeyZ')s.brake=true;
   else if((c==='KeyP'||c==='Escape')&&!e.repeat)togglePause();
   else if(c==='Enter'&&s.paused)togglePause()}
-function offKey(e){const c=code(e);if(c==='KeyX')s.gas=false;if(c==='KeyZ')s.brake=false}
+function offKey(e){if(/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;const c=code(e);if(c==='KeyX')s.gas=false;if(c==='KeyZ')s.brake=false}
 window.addEventListener('keydown',onKey,true);window.addEventListener('keyup',offKey,true);
 // 遊戲畫面可以拿到焦點，點一下就能用鍵盤
 scr.tabIndex=0;scr.style.outline='none';
@@ -1406,7 +1461,7 @@ reset();applyQ();requestAnimationFrame(loop);
 $('ovT').textContent='準備上路';renderMs();$('go').disabled=false;
 $('tapgo').textContent='點一下開始';
 $('scr').classList.add('title');
-$('lbar').style.width='100%';setTimeout(()=>{$('load').hidden=true;$('tap').hidden=false},250);
+$('lbar').style.width='100%';setTimeout(()=>{$('load').hidden=true;if(pName())$('tap').hidden=false;else{$('nameD').hidden=false;setTimeout(()=>$('nameI').focus(),300)}},250);
 }
 const $l=id=>document.getElementById(id);
 const fontsReady=document.fonts?Promise.race([Promise.all([document.fonts.load('64px "DotGothic16"','機車優先檳榔鹹酥雞待轉臨檢清潔隊'),document.fonts.load('900 64px "Noto Sans TC"','機車')]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve();

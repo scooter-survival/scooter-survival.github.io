@@ -356,7 +356,7 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
     B(.44,.025,.02,L,0,hy+.48,z+.145,p);B(.03,.3,.02,L,0,hy+.3,z+.145,p);B(.46,.06,.3,PAL.ink,0,hy+.07,z,p)}
   // 上班族：西裝外套（墊肩、前面的翻領和白襯衫 V 領、釦子、背後的開衩、袖口露出白襯衫）
   if(o.suit){const J=o.shirt,D=0x1e2232;B(.5,.6,.32,J,0,hy+.31,z,p);B(.5,.16,.34,J,0,hy+.04,z+.02,p);for(const x of[-1,1])B(.16,.1,.32,J,x*.24,hy+.58,z,p);
-    B(.14,.32,.02,PAL.white,0,hy+.46,z-.165,p);B(.06,.28,.02,o.tie,0,hy+.42,z-.175,p);for(const x of[-1,1]){const l=B(.08,.34,.02,D,x*.1,hy+.44,z-.17,p);l.rotation.z=x*.3}
+    B(.14,.32,.02,PAL.white,0,hy+.46,z-.165,p);B(.06,.28,.02,o.tie,0,hy+.42,z-.175,p);for(const x of[-1,1]){const l=B(.08,.36,.02,D,x*.11,hy+.44,z-.17,p);l.rotation.z=-x*.32}
     B(.05,.05,.02,PAL.ink,0,hy+.2,z-.17,p);B(.05,.05,.02,PAL.ink,0,hy+.08,z-.17,p);
     B(.02,.2,.02,D,0,hy+.02,z+.19,p);B(.46,.02,.02,D,0,hy+.2,z+.17,p);
     for(const x of[-1,1])B(.13,.13,.06,PAL.white,x*.335,hy+.36,hZ+.12,p)}

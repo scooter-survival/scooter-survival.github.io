@@ -120,6 +120,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 /* 撞車閃白 */
 .whit{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .whit.on{animation:whit .5s ease-out}
+.hurt{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 45%,#ff2a4acc 100%)}
+.hurt.on{animation:hurt .7s ease-out}@keyframes hurt{0%{opacity:1}100%{opacity:0}}
+.streak{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 55%,#fff0 0deg 5deg,#ffffffb0 5deg 5.6deg,#fff0 5.6deg 11deg);-webkit-mask:radial-gradient(ellipse at 50% 55%,#0000 42%,#000 78%);mask:radial-gradient(ellipse at 50% 55%,#0000 42%,#000 78%)}
+.streak.on{animation:streak .4s ease-out}@keyframes streak{0%{opacity:.9;transform:scale(1.12)}100%{opacity:0;transform:scale(1)}}
+#combo.on{animation:cb .3s cubic-bezier(.3,1.8,.5,1)}@keyframes cb{0%{transform:scale(1.6)}100%{transform:scale(1)}}
 @keyframes whit{0%{opacity:.85}100%{opacity:0}}
 /* 圓形轉場：圓圈縮小蓋住畫面、再放大打開 */
 .iris{position:absolute;left:50%;top:55%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:0 0 0 300vmax #3a3448;pointer-events:none;opacity:0}
@@ -188,7 +193,7 @@ button.g2{background:var(--mint)}
   <div class="tut" id="tut" hidden></div>
   <div class="burst" id="burst"></div>
   <div class="zb" id="zb"><span id="zbt"></span></div>
-  <div class="whit" id="whit"></div>
+  <div class="whit" id="whit"></div><div class="hurt" id="hurt"></div><div class="streak" id="streak"></div>
   <div class="iris" id="iris"></div>
   <div class="tap" id="tap" hidden><div>
     <h1 class="logo">機車道生存戰</h1>
@@ -613,9 +618,9 @@ function tone(f,d,type,vol,at=0){if(!ac)return;const o=ac.createOscillator(),g=a
 // 喇叭：兩個略不和諧的鋸齒波 → 失真 → 帶通，模擬電子喇叭的「叭、叭——」
 const sfx={whistle(){tone(2900,.12,'square',.05);tone(2600,.3,'square',.05,.15)},
   crackle(){for(let i=0;i<12;i++)tone(rnd(150,900),.03,'square',.06,i*.055+rnd(0,.03))},
-  whoosh(){if(!ac)return;const n=ac.sampleRate*.45,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
-    const src=ac.createBufferSource();src.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(400,ac.currentTime);f.frequency.exponentialRampToValueAtTime(2400,ac.currentTime+.4);
-    const gn=ac.createGain();gn.gain.value=.35;src.connect(f);f.connect(gn);gn.connect(ac.destination);src.start()},
+  whoosh(dur=.45,v=.35){if(!ac)return;const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+    const src=ac.createBufferSource();src.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(400,ac.currentTime);f.frequency.exponentialRampToValueAtTime(2400,ac.currentTime+dur*.9);
+    const gn=ac.createGain();gn.gain.value=v;src.connect(f);f.connect(gn);gn.connect(ac.destination);src.start()},
   horn(){if(!ac)return;const t0=ac.currentTime+.01,out=ac.createGain();out.gain.value=.2;
     const sh=ac.createWaveShaper(),cur=new Float32Array(512);for(let i=0;i<512;i++)cur[i]=Math.tanh((i/256-1)*4);sh.curve=cur;
     const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1150;bp.Q.value=.7;
@@ -624,7 +629,10 @@ const sfx={whistle(){tone(2900,.12,'square',.05);tone(2600,.3,'square',.05,.15)}
     const beep=(at,dur)=>{const e=ac.createGain();e.gain.setValueAtTime(0,t0+at);e.gain.linearRampToValueAtTime(1,t0+at+.012);e.gain.setValueAtTime(1,t0+at+dur-.035);e.gain.linearRampToValueAtTime(0,t0+at+dur);e.connect(sh);
       for(const f of[410,503]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.96,t0+at);o.frequency.linearRampToValueAtTime(f,t0+at+.035);o.connect(e);o.start(t0+at);o.stop(t0+at+dur+.03)}};
     beep(0,.12);beep(.19,.36)},coin(){tone(880,.08,'triangle',.08);tone(1320,.1,'triangle',.06,.06)},
-  hit(){tone(90,.4,'sawtooth',.15);tone(60,.5,'square',.1)},power(){[523,659,784,1046].forEach((f,i)=>tone(f,.12,'triangle',.07,i*.07))}};
+  hit(){tone(90,.4,'sawtooth',.15);tone(60,.5,'square',.1)},
+  crash(){if(!ac)return;const t=ac.currentTime,n=ac.sampleRate*.6|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);
+    const src=ac.createBufferSource();src.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(300,t+.5);const g=ac.createGain();g.gain.value=.5;src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
+    for(const [fr,dl] of[[1400,0],[1900,.05],[1100,.12],[2300,.2]])tone(fr,.08,'square',.03,dl);tone(110,.35,'sawtooth',.14);tone(55,.5,'square',.1)},power(){[523,659,784,1046].forEach((f,i)=>tone(f,.12,'triangle',.07,i*.07))}};
 
 // ---------- 狀態 ----------
 let objs=[],items=[],s={};
@@ -691,7 +699,7 @@ function renderMs(){
   $('mult').textContent='x'+mult();
   $('msb').textContent=`任務 ${ms.cur.filter(m=>m.done).length}/3・${touch?'暫停':'按 P'}可看`}
 let popT=0;function pop(t){const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>e.classList.remove('on'),700)}
-function nearMiss(label,id){s.combo++;s.comboT=2.6;s.maxCombo=Math.max(s.maxCombo,s.combo);s.nears++;
+function nearMiss(label,id){s.bt=.18;s.fp=6;anim('streak');sfx.whoosh(.22,.22);setTimeout(()=>anim('combo'),0);s.combo++;s.comboT=2.6;s.maxCombo=Math.max(s.maxCombo,s.combo);s.nears++;
   const b=10*Math.min(s.combo,10);s.pts+=b;pop(`${label} +${b}`);tone(660+Math.min(s.combo,10)*60,.09,'triangle',.07);
   ev('near');ev('combo',s.combo);if(id)ev(id)}
 
@@ -754,7 +762,7 @@ function customStep(o,dt){
       if(Math.abs(c.x-s.px)<c.hl+.3&&Math.abs(o.z+c.lz)<c.hw+.6&&s.py<1.6){
         if(s.turbo>0)continue;
         if(o.tut){o.done=1;s.inv=1.2;hideTut();sfx.hit();pop('沒關係，再試一次');if(tut.brake){delete tut.brake;try{localStorage.setItem('moto-tut',JSON.stringify(tut))}catch(e){}}continue}
-        if(s.shield){s.shield--;s.inv=1.3;sfx.hit();s.shake=.35;pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');continue}
+        if(s.shield){s.shield--;s.inv=1.3;sfx.hit();s.shake=.35;s.hs=.07;burstDebris(s.px,s.py+1.2,-.8,7,[PAL.yellow,PAL.white]);pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');continue}
         sfx.hit();s.shake=.5;over('橫向來車');return true}}
     if(!o.done&&o.z>4){o.done=1;s.pts+=100;pop('穿越路口 +100');ev('cross')}}
   else if(o.kn==='check'&&!o.done&&o.z>0){o.done=1;
@@ -1028,8 +1036,15 @@ function hit(o,name){
   if(o.tut){knock(o);s.inv=1.2;hideTut();sfx.hit();pop('沒關係，再試一次');return}
   if(s.turbo>0){knock(o);s.pts+=5;ev('gas');return}
   if(s.inv>0)return;
-  if(s.shield){s.shield--;s.inv=1.3;knock(o);sfx.hit();s.shake=.35;pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');return}
+  if(s.shield){s.shield--;s.inv=1.3;knock(o);sfx.hit();s.shake=.35;s.hs=.07;burstDebris(s.px,s.py+1.2,-.8,7,[PAL.yellow,PAL.white]);pop(s.shield?'安全帽擋下了！還剩 1 次':'安全帽擋下了');return}
   sfx.hit();s.shake=.5;over(name)}
+// 撞擊碎片：小方塊噴出、受重力掉落、轉動，1.4 秒後消失
+const deb=[];function burstDebris(x,y,z,n,cols){for(let i=0;i<n;i++){const sz=rnd(.12,.3),m=B(sz,sz,sz,pick(cols),x+rnd(-.3,.3),y+rnd(0,.6),z+rnd(-.3,.3),scene);
+  deb.push({m,sz,vx:rnd(-5,5),vy:rnd(3,8),vz:rnd(-3,4),rx:rnd(-9,9),rz:rnd(-9,9),t:1.4})}}
+function debStep(dt){for(let i=deb.length-1;i>=0;i--){const d=deb[i],m=d.m;d.t-=dt;d.vy-=20*dt;m.position.x+=d.vx*dt;m.position.y=Math.max(.08,m.position.y+d.vy*dt);m.position.z+=d.vz*dt;
+  if(m.position.y<=.08){d.vx*=.9;d.vz*=.9;d.vy=Math.abs(d.vy)*.3}m.rotation.x+=d.rx*dt;m.rotation.z+=d.rz*dt;if(d.t<.3)m.scale.setScalar(d.sz*Math.max(.01,d.t/.3));
+  if(d.t<=0){scene.remove(m);deb.splice(i,1)}}}
+const DEBC=[PAL.white,PAL.rose,PAL.ink,0xf39a4a,PAL.yellow,PAL.dgray];
 function knock(o){o.dead=true;o.fly={vy:7,vx:(o.x>s.px?1:-1)*rnd(3,6)}}
 const score=()=>Math.floor((s.dist+s.pts)*mult());
 let lastH='';
@@ -1039,7 +1054,7 @@ function hud(sp=base()){const h=[Math.floor(s.dist),score(),Math.round(Math.min(
   $('score').textContent=score();$('kmh').textContent=Math.round(Math.min(150,sp*2.6+8));$('boba').textContent=s.boba;
   $('shield').hidden=!s.shield;$('shield').textContent=s.shield>1?'安全帽 x2':'安全帽';$('magp').hidden=s.mag<=0;$('magp').textContent='磁鐵 '+Math.ceil(Math.max(0,s.mag));$('turbo').hidden=s.turbo<=0;$('turbo').textContent='衝刺 '+Math.ceil(Math.max(0,s.turbo))}
 function over(name){hideTut();s.run=false;const first=!s.over;s.over=true;
-  if(first){s.crash=0;s.crashDir=Math.random()<.5?-1:1;anim('whit');s.shake=Math.max(s.shake,.6)}
+  if(first){s.crash=0;s.crashDir=Math.random()<.5?-1:1;s.hs=.14;anim('whit');anim('hurt');s.shake=Math.max(s.shake,.85);sfx.crash();burstDebris(s.px,s.py+.5,-.6,16,DEBC);if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}}
   if(!s.revUsed&&s.dist>=300){s.revUsed=true;s.dname=name;setTimeout(showRev,750);return}
   const sc=score();let nb=false;
   if(sc>best){best=sc;nb=true;try{localStorage.setItem('moto-best',best)}catch(e){}}
@@ -1065,8 +1080,10 @@ function fit(){const w=scr.clientWidth,h=scr.clientHeight;ren.setSize(w,h,false)
 const ro=new ResizeObserver(fit);ro.observe(scr);fit();
 let last=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-  s.ts=(s.ts||1)+(((s.tut?.28:1))-(s.ts||1))*Math.min(1,dt*8);
-  if(s.run&&!s.paused){update(dt*s.ts);if(s.run)tutStep(s.spd||20)}
+  s.bt=Math.max(0,(s.bt||0)-dt);s.hs=Math.max(0,(s.hs||0)-dt);s.fp=Math.max(0,(s.fp||0)-dt*20);
+  s.ts=(s.ts||1)+(((s.tut?.28:s.bt>0?.45:1))-(s.ts||1))*Math.min(1,dt*(s.bt>0?20:8));
+  if(s.run&&!s.paused&&!(s.hs>0)){update(dt*s.ts);if(s.run)tutStep(s.spd||20)}
+  if(!s.paused)debStep(s.hs>0?0:dt);
   fpsStep(dt);
   envStep(dt);rainStep(dt);musicTick(s.run&&!s.paused?s.musicV||0:0);bgmTick(s.run&&!s.paused,(s.musicV||0)>.003);ambTick(dt,s.run&&!s.paused);
   s.shake=Math.max(0,(s.shake||0)-dt);const k=s.shake*.6;
@@ -1075,8 +1092,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last|
   const shopOn=!$('shop').hidden;shK+=((shopOn?1:0)-shK)*Math.min(1,dt*4);const rad=3.6+2.2*shK,an=tT*.3+.9,tx=Math.sin(an)*rad,tz=Math.cos(an)*rad+.6;
   cam.position.set(tx+(s.px*.55-tx)*e+rnd(-k,k),1.7+1.6*shK+(1.2-1.6*shK+s.py*.35)*e+rnd(-k,k),tz+(6.2-tz)*e);
   cam.lookAt(s.px*.55*e,1.3-1.9*shK+(-.4+1.9*shK+s.py*.2)*e,-.3-8.7*e);
-  if(s.over&&s.crash<1){s.crash=Math.min(1,s.crash+dt*1.6);const c=s.crash;P.rotation.z=s.crashDir*c*1.6;P.rotation.x=-c*.6;P.position.y=Math.sin(c*Math.PI)*.9;P.position.z=c*1.2}
-  const f=fovB+(s.mul-1)*14;if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}
+  if(s.over&&s.crash<1&&!(s.hs>0)){s.crash=Math.min(1,s.crash+dt*1.6);const c=s.crash;P.rotation.z=s.crashDir*c*1.6;P.rotation.x=-c*.6;P.position.y=Math.sin(c*Math.PI)*.9;P.position.z=c*1.2}
+  const f=fovB+(s.mul-1)*14+(s.fp||0);if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}
   ren.render(scene,cam)}
 
 function start(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();

@@ -960,7 +960,7 @@ function upInfo(u){if(u.use){const n=shop[u.use]||0;return{...u,p:u.lv[0],d:u.d(
   const l=shop.up[u.id]||0,max=l>=u.lv.length;return{...u,p:u.lv[l],max,d:max?u.dm:u.d(l),tag:max?'已升滿':`Lv${l+1}・雞排 `+u.lv[l]}}
 function updWallet(){$('wal2').textContent=$('wal3').textContent=$('swal').textContent=shop.w;$('cwal').textContent=$('cwal2').textContent=$('cwal3').textContent=shop.c;const a=affordable();$('badge').hidden=!a;
   $('shint').hidden=!a;$('shopO').classList.toggle('pulse',!!a);if(a)$('shint').textContent=`可以買「${a.n}」了`}
-function shopList(){return [...(shopTab==='r'?RIDERS:BIKES)].sort((a,b)=>b.p-a.p)}// 商店由貴到便宜排
+function shopList(){return [...(shopTab==='r'?RIDERS:BIKES)].sort((a,b)=>a.p-b.p)}// 商店由便宜到貴排
 function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r');$('tabB').classList.toggle('on',shopTab==='b');$('tabU').classList.toggle('on',shopTab==='u');
   if(shopTab==='u'){const cur=prev??'helm',L=UPS.map(upInfo);
     $('sgrid').innerHTML=L.map(it=>`<button class="it${it.id===cur?' sel':''}" data-id="${it.id}"><span>${it.n}</span><small>${it.d}</small><span class="pr">${it.tag}</span></button>`).join('');

@@ -182,9 +182,9 @@ button.g2{background:var(--mint)}
 <div class="scr" id="scr">
   <canvas id="c" aria-label="遊戲畫面"></canvas>
   <div class="hud">
-    <div class="sc"><b id="score">0</b><span id="mult">x1</span><small id="next"></small><small id="msb"></small></div>
-    <div class="rt"><div class="hb"><button class="b" id="mute">聲音 開</button><button class="b" id="pause">暫停</button></div>
-      <span class="pill y">珍奶 <b id="boba">0</b>　雞排 <b id="chick">0</b></span><span class="pill"><b id="kmh">0</b> km/h</span>
+    <div class="sc"><b id="score">0</b><span id="mult">x1</span><small id="next"></small><small id="msb" hidden></small></div>
+    <div class="rt"><div class="hb"><button class="b" id="mute" aria-label="聲音">♪</button><button class="b" id="pause" aria-label="暫停">Ⅱ</button></div>
+      <span class="pill y">珍奶 <b id="boba">0</b>・雞排 <b id="chick">0</b></span><span class="pill"><b id="kmh">0</b> km/h</span>
       <span class="pill y" id="shield" hidden>安全帽</span><span class="pill y" id="magp" hidden>磁鐵</span><span class="pill r" id="turbo" hidden>衝刺</span><span class="pill r" id="combo" hidden>x2 連擊</span></div>
   </div>
   <div class="flash" id="flash"></div>
@@ -197,46 +197,37 @@ button.g2{background:var(--mint)}
   <div class="iris" id="iris"></div>
   <div class="tap" id="tap" hidden><div>
     <h1 class="logo">機車道生存戰</h1>
-    <span class="bestl">最佳 <span id="best2">0</span> 分　珍奶 <span id="wal2">0</span> 杯　雞排 <span id="cwal2">0</span> 塊</span>
+    <span class="bestl">最佳 <span id="best2">0</span></span><span hidden><span id="wal2"></span><span id="cwal2"></span></span>
     <p class="tapgo" id="tapgo">點一下開始</p>
-    <button class="shopc" id="shopT"><span>珍奶商店</span><small>珍奶 <span id="wal3">0</span>・雞排 <span id="cwal3">0</span></small><i class="badge" id="badge" hidden>!</i></button>
+    <button class="shopc" id="shopT"><span>商店</span><small>珍奶 <span id="wal3">0</span>・雞排 <span id="cwal3">0</span></small><i class="badge" id="badge" hidden>!</i></button>
   </div></div>
   <div class="rev" id="rev" hidden><div>
-    <h2>要復活嗎？</h2><div class="rcd" id="rcd">5</div>
-    <div class="btns"><button class="g2" id="revA">看廣告復活</button><button id="revC">花 5 塊雞排復活</button></div>
-    <button class="b rno" id="revN">不用了</button>
+    <h2>復活？</h2><div class="rcd" id="rcd">5</div>
+    <div class="btns"><button class="g2" id="revA">▶ 看廣告</button><button id="revC">雞排 5</button></div>
+    <button class="b rno" id="revN">不用</button>
   </div></div>
   <div class="ad" id="ad" hidden><div><small>廣告（測試畫面，之後換成真的廣告）</small><b id="adt">3</b></div></div>
   <div class="shop" id="shop" hidden><div>
-    <div class="shd"><b>珍奶商店</b><span class="wal">珍奶 <span id="swal">0</span> 杯　雞排 <span id="cwal">0</span> 塊</span></div>
-    <div class="tabs"><button id="tabR" class="on">騎士</button><button id="tabB">機車</button><button id="tabU">雞排道具</button></div>
+    <div class="shd"><b>商店</b><span class="wal">珍奶 <span id="swal">0</span>・雞排 <span id="cwal">0</span></span></div>
+    <div class="tabs"><button id="tabR" class="on">騎士</button><button id="tabB">機車</button><button id="tabU">道具</button></div>
     <div class="sgrid" id="sgrid"></div>
     <div class="btns"><button class="b" id="sclose">完成</button><button id="sact">使用中</button></div>
   </div></div>
   <div class="ov" id="ov" hidden><div>
-    <h1 class="logo">機車道生存戰</h1>
-    <span class="bestl">最佳 <span id="best">0</span> 分</span>
+    <span class="bestl">最佳 <span id="best">0</span></span>
     <div class="stamp" id="stamp" hidden>新紀錄！</div>
     <h2 id="ovT">載入中…</h2>
     <p id="ovP"></p>
     <p class="shint" id="shint" hidden></p>
-    <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白鍵</b><span>喇叭</span><b>M</b><span>聲音開關</span><b>P</b><span>暫停</span></div>
     <div class="msl" id="msOv"></div>
     <div class="help" id="help" hidden>
       <button class="b" id="retut" style="min-height:38px;font-size:15px;margin-bottom:6px">重看新手教學</button>
-      <h4>三條車道</h4>
-      <p><b>左：汽車道</b>　汽車、卡車、公車，只能換道閃開。</p>
-      <p><b>中：機車道</b>　龜速機車按喇叭會靠邊；三角錐、沒蓋的人孔要跳，施工布條要壓低。</p>
-      <p><b>右：路邊</b>　違停、突然開的車門、衝出來的行人；車門開了可以煞車等它關上。</p>
-      <h4>怎麼拿高分</h4>
-      <p><b>好險閃過</b>　快撞上才換道閃開，加分又累積連擊。跳過、鑽過障礙也算。</p>
-      <p><b>三個任務</b>　全部完成後分數倍率永久 +1。</p>
-      <h4>越騎越遠</h4>
-      <p>每 1 公里換場景：白天 → 下雨 → 夜市 → 廟口遶境。2 公里後會有紅燈路口、警察臨檢（要煞車減速）、垃圾車。</p>
-      <h4>沿路收集</h4>
-      <p><b>珍奶</b> 買造型　<b>雞排</b> 買道具升級、復活　<b>安全帽</b> 擋撞擊　<b>汽油</b> 衝刺</p>
+      <div class="keys"><b>← →</b><span>換道</span><b>↑ ↓</b><span>跳／壓低</span><b>X／Z</b><span>油門／煞車</span><b>空白</b><span>喇叭</span></div>
+      <p><b>好險閃過</b>　貼近障礙才閃，加分＋連擊</p>
+      <p><b>任務</b>　三個都完成，倍率 +1</p>
+      <p><b>珍奶</b> 買造型　<b>雞排</b> 買道具、復活</p>
     </div>
-    <div class="btns"><button class="g2" id="dbl" hidden>看廣告 珍奶 x2</button></div>
+    <div class="btns"><button class="g2" id="dbl" hidden>▶ 珍奶 x2</button></div>
     <div class="btns"><button class="b" id="howto">玩法</button><button class="b" id="shopO" hidden>商店</button><button id="go" disabled>出發</button></div>
     <p class="a2hs" id="a2hs" hidden></p>
   </div></div>
@@ -695,9 +686,9 @@ function ev(id,v=1){let ch=false,fin=false;
   if(ms.cur.every(m=>m.done)){ms.lvl++;newSet();setTimeout(()=>flash(`倍率升級 x${mult()}`,1.8),1700)}
   if(fin)msSave();renderMs()}
 function renderMs(){
-  $('msOv').innerHTML=`<h4>任務・全部完成倍率變 x${mult()+1}</h4>`+ms.cur.map(m=>`<div class="m ${m.done?'ok':''}"><span>${m.done?'✓ ':''}${MDEF[m.id].t(m.n)}</span><span>${m.p}/${m.n}</span><div class="bar"><i style="width:${Math.round(m.p/m.n*100)}%"></i></div></div>`).join('');
+  $('msOv').innerHTML=`<h4>任務 → x${mult()+1}</h4>`+ms.cur.map(m=>`<div class="m ${m.done?'ok':''}"><span>${m.done?'✓ ':''}${MDEF[m.id].t(m.n)}</span><span>${m.p}/${m.n}</span><div class="bar"><i style="width:${Math.round(m.p/m.n*100)}%"></i></div></div>`).join('');
   $('mult').textContent='x'+mult();
-  $('msb').textContent=`任務 ${ms.cur.filter(m=>m.done).length}/3・${touch?'暫停':'按 P'}可看`}
+  }
 let popT=0;function pop(t){const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>e.classList.remove('on'),700)}
 function nearMiss(label,id){anim('streak');sfx.whoosh(.22,.22);setTimeout(()=>anim('combo'),0);s.combo++;s.comboT=2.6;s.maxCombo=Math.max(s.maxCombo,s.combo);s.nears++;
   const b=10*Math.min(s.combo,10);s.pts+=b;pop(`${label} +${b}`);tone(660+Math.min(s.combo,10)*60,.09,'triangle',.07);
@@ -866,7 +857,7 @@ function ambTick(dt,active){if(!ac)return;if(!am.g)ambInit();const want=active&&
   const z=s.zone||0,now=ac.currentTime;
   for(const k in BED){const flick=k==='crowd'||k==='sizzle';am.beds[k].gain.setTargetAtTime(BED[k][z]*(flick?rnd(.6,1.2):1),now,flick?.08:.8)}
   for(const [p,fn] of AMB[z])if(Math.random()<p*dt)fn(now+.02)}
-function setBgm(on){bg.on=on;try{localStorage.setItem('moto-bgm',on?'on':'off')}catch(e){}$('mute').textContent=on?'聲音 開':'聲音 關'}
+function setBgm(on){bg.on=on;try{localStorage.setItem('moto-bgm',on?'on':'off')}catch(e){}$('mute').textContent=on?'♪':'✕';$('mute').title=on?'聲音開':'聲音關'}
 
 // ---------- 轉場動畫 ----------
 let title=true,tT=0,camB=0,shK=0;
@@ -882,14 +873,14 @@ function irisRestart(){const i=$('iris');i.classList.remove('open');anim('iris',
 function affordable(){const all=[...RIDERS.map(x=>({...x,k:'r:'+x.id})),...BIKES.map(x=>({...x,k:'b:'+x.id}))].filter(x=>x.p>0&&!shop.own.includes(x.k)&&x.p<=shop.w).sort((a,b)=>a.p-b.p);
   if(all[0])return all[0];const u=UPS.map(upInfo).filter(x=>!x.max&&x.p<=shop.c&&x.id!=='st').sort((a,b)=>a.p-b.p);return u[0]||null}
 // 雞排道具：永久升級＋消耗品
-const UPS=[{id:'helm',n:'雙層安全帽',lv:[15],d:['撿到的安全帽可以擋 2 次撞擊']},
-  {id:'gas',n:'汽油升級',lv:[10,15],d:['衝刺 5 秒 → 7 秒','衝刺 7 秒 → 9 秒']},
-  {id:'mag',n:'磁鐵',lv:[20],d:['路上開始出現磁鐵，8 秒內自動吸珍奶']},
-  {id:'st',n:'開局安全帽',lv:[3],d:['下一局一開始就戴著安全帽'],use:1}];
-function upInfo(u){if(u.use)return{...u,p:u.lv[0],d:u.d[0]+`（庫存 ${shop.st}）`,tag:shop.st?`有 ${shop.st} 個・${u.lv[0]} 塊雞排`:u.lv[0]+' 塊雞排'};
-  const l=shop.up[u.id]||0,max=l>=u.lv.length;return{...u,p:u.lv[l],max,d:max?(u.id==='gas'?'衝刺 9 秒':u.d[u.d.length-1]):u.d[l],tag:max?'已升滿':(u.lv.length>1?`Lv${l+1}・`:'')+u.lv[l]+' 塊雞排'}}
+const UPS=[{id:'helm',n:'雙層安全帽',lv:[15],d:['安全帽擋 2 次']},
+  {id:'gas',n:'汽油升級',lv:[10,15],d:['衝刺 5→7 秒','衝刺 7→9 秒']},
+  {id:'mag',n:'磁鐵',lv:[20],d:['自動吸珍奶']},
+  {id:'st',n:'開局安全帽',lv:[3],d:['開局戴安全帽'],use:1}];
+function upInfo(u){if(u.use)return{...u,p:u.lv[0],d:u.d[0],tag:(shop.st?`有 ${shop.st}・`:'')+'雞排 '+u.lv[0]};
+  const l=shop.up[u.id]||0,max=l>=u.lv.length;return{...u,p:u.lv[l],max,d:max?(u.id==='gas'?'衝刺 9 秒':u.d[u.d.length-1]):u.d[l],tag:max?'已升滿':(u.lv.length>1?`Lv${l+1}・`:'')+'雞排 '+u.lv[l]}}
 function updWallet(){$('wal2').textContent=$('wal3').textContent=$('swal').textContent=shop.w;$('cwal').textContent=$('cwal2').textContent=$('cwal3').textContent=shop.c;const a=affordable();$('badge').hidden=!a;
-  $('shint').hidden=!a;$('shopO').classList.toggle('pulse',!!a);if(a)$('shint').textContent=a.k?`珍奶 ${shop.w} 杯，夠買「${a.n}」了！`:`雞排 ${shop.c} 塊，夠買「${a.n}」了！`}
+  $('shint').hidden=!a;$('shopO').classList.toggle('pulse',!!a);if(a)$('shint').textContent=`可以買「${a.n}」了`}
 function shopList(){return shopTab==='r'?RIDERS:BIKES}
 function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r');$('tabB').classList.toggle('on',shopTab==='b');$('tabU').classList.toggle('on',shopTab==='u');
   if(shopTab==='u'){const cur=prev??'helm',L=UPS.map(upInfo);
@@ -899,7 +890,7 @@ function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r')
     return}
   const L=shopList(),cur=prev??shop[shopTab];
   $('sgrid').innerHTML=L.map(it=>{const own=shop.own.includes(shopTab+':'+it.id),eq=shop[shopTab]===it.id;
-    return `<button class="it${it.id===cur?' sel':''}" data-id="${it.id}"><span>${it.n}</span><small>${it.d}</small><span class="pr">${eq?'使用中':own?'已擁有':it.p+' 杯珍奶'}</span></button>`}).join('');
+    return `<button class="it${it.id===cur?' sel':''}" data-id="${it.id}"><span>${it.n}</span><span class="pr">${eq?'使用中':own?'已擁有':'珍奶 '+it.p}</span></button>`}).join('');
   const it=L.find(x=>x.id===cur),own=shop.own.includes(shopTab+':'+cur),eq=shop[shopTab]===cur,a=$('sact');
   if(eq){a.textContent='使用中';a.disabled=true}else if(own){a.textContent='使用';a.disabled=false}
   else if(shop.w>=it.p){a.textContent=`購買（${it.p} 杯）`;a.disabled=false}else{a.textContent=`還差 ${it.p-shop.w} 杯`;a.disabled=true}}
@@ -1049,7 +1040,7 @@ function knock(o){o.dead=true;o.fly={vy:7,vx:(o.x>s.px?1:-1)*rnd(3,6)}}
 const score=()=>Math.floor((s.dist+s.pts)*mult());
 let lastH='';
 function hud(sp=base()){const h=[Math.floor(s.dist),score(),Math.round(Math.min(150,sp*2.6+8)),s.boba,s.shield,Math.ceil(Math.max(0,s.mag)),Math.ceil(Math.max(0,s.turbo)),s.combo,s.chick,Math.floor(s.dist/10),s.zone].join();if(h===lastH)return;lastH=h;
-  $('chick').textContent=s.chick;$('next').textContent=`下一站 ${ZONES[(s.zone+1)%4].n} ${Math.ceil((1000-s.dist%1000)/10)*10}m`;
+  $('chick').textContent=s.chick;$('next').textContent=`→ ${ZONES[(s.zone+1)%4].n} ${Math.ceil((1000-s.dist%1000)/10)*10}m`;
   $('combo').hidden=s.combo<2;$('combo').textContent='x'+s.combo+' 連擊';
   $('score').textContent=score();$('kmh').textContent=Math.round(Math.min(150,sp*2.6+8));$('boba').textContent=s.boba;
   $('shield').hidden=!s.shield;$('shield').textContent=s.shield>1?'安全帽 x2':'安全帽';$('magp').hidden=s.mag<=0;$('magp').textContent='磁鐵 '+Math.ceil(Math.max(0,s.mag));$('turbo').hidden=s.turbo<=0;$('turbo').textContent='衝刺 '+Math.ceil(Math.max(0,s.turbo))}
@@ -1062,12 +1053,12 @@ function over(name){hideTut();s.run=false;const first=!s.over;s.over=true;
   $('ovT').textContent='0 分';$('stamp').hidden=!nb;
   shop.w+=s.boba;shop.c+=s.chick;shopSave();updWallet();s.oname=name;ovMsg();$('dbl').hidden=!(s.boba>0);
   msSave();renderMs();$('go').textContent='再騎一次';setTimeout(()=>{$('ov').hidden=false;$('go').focus();countUp($('ovT'),sc,'',' 分')},first?950:150)}
-function ovMsg(){$('ovP').textContent=`撞到${s.oname}・${Math.floor(s.dist)} 公尺・存進珍奶 ${s.boba*(s.dbl?2:1)} 杯${s.dbl?'（加倍）':''}、雞排 ${s.chick} 塊`}
+function ovMsg(){$('ovP').textContent=`${s.oname}・${Math.floor(s.dist)}m・珍奶 +${s.boba*(s.dbl?2:1)}${s.dbl?'（x2）':''}・雞排 +${s.chick}`}
 // 假廣告：之後上架時換成平台的獎勵廣告
 function fakeAd(done){let n=3;$('adt').textContent=n;$('ad').hidden=false;const t=setInterval(()=>{n--;$('adt').textContent=n;if(n<=0){clearInterval(t);$('ad').hidden=true;done()}},1000)}
 // 撞車後 5 秒內可以選擇復活（每局一次，騎超過 300 公尺才有）
 let revT=null;
-function showRev(){let n=5;$('rcd').textContent=n;$('revC').disabled=shop.c<5;$('revC').textContent=shop.c<5?`雞排不夠（有 ${shop.c} 塊）`:'花 5 塊雞排復活';$('rev').hidden=false;
+function showRev(){let n=5;$('rcd').textContent=n;$('revC').disabled=shop.c<5;$('revC').textContent=shop.c<5?`雞排不夠（${shop.c}/5）`:'雞排 5';$('rev').hidden=false;
   revT=setInterval(()=>{n--;$('rcd').textContent=n;if(n<=0)revNo()},1000)}
 function revClose(){clearInterval(revT);$('rev').hidden=true}
 function revNo(){revClose();over(s.dname)}
@@ -1100,10 +1091,10 @@ function start(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioCont
   for(const m of ms.cur)if(MDEF[m.id].run&&!m.done)m.p=0;
   reset();s.run=true;renderMs();$('ov').hidden=true;$('shint').hidden=true;$('tap').hidden=true;hideTut();
   if(title){title=false;$('scr').classList.remove('title')}$('burst').textContent='出發！';anim('burst');$('dbl').hidden=true;
-  if(shop.st>0){shop.st--;shopSave();s.shield=helmN();setTimeout(()=>pop('開局安全帽'),900)}$('pause').textContent='暫停';grabFocus();
+  if(shop.st>0){shop.st--;shopSave();s.shield=helmN();setTimeout(()=>pop('開局安全帽'),900)}$('pause').textContent='Ⅱ';grabFocus();
   // 桌機上開跑 4 秒都沒收到按鍵，就提示先點畫面
   if(matchMedia('(hover:hover)').matches){keyUsed=false;setTimeout(()=>{if(s.run&&!keyUsed)flash('先點一下畫面再用鍵盤',2.5)},4000)}}
-function togglePause(){if(!s.run)return;$('shopO').hidden=true;$('shint').hidden=true;s.paused=!s.paused;$('pause').textContent=s.paused?'繼續':'暫停';
+function togglePause(){if(!s.run)return;$('shopO').hidden=true;$('shint').hidden=true;s.paused=!s.paused;$('pause').textContent=s.paused?'▶':'Ⅱ';
   if(s.paused){$('ovT').textContent='暫停中';$('ovP').textContent='';$('go').textContent='繼續'}
   $('ov').hidden=!s.paused}
 $('go').addEventListener('click',()=>{if(s.paused)togglePause();else if(s.over)irisRestart();else start()});
@@ -1122,7 +1113,7 @@ updWallet();
 $('pause').addEventListener('click',togglePause);
 $('mute').addEventListener('click',()=>setBgm(!bg.on));
 {const standalone=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-  if(touch&&!standalone){const a=$('a2hs');a.hidden=false;a.textContent=ios?'想要全螢幕？用 Safari 打開，點分享按鈕 →「加入主畫面」':'想要全螢幕？瀏覽器選單 →「加到主畫面」'}}
+  if(touch&&!standalone){const a=$('a2hs');a.hidden=false;a.textContent=ios?'全螢幕：分享 →「加入主畫面」':'全螢幕：選單 →「加到主畫面」'}}
 $('howto').addEventListener('click',()=>{const hp=$('help'),open=hp.hidden;hp.hidden=!open;$('msOv').hidden=open;$('howto').textContent=open?'任務':'玩法'});setBgm(bg.on);
 // 鍵盤：同時認 e.code、e.key 和舊的 keyCode，注音輸入法開著也能用
 const KEYC={37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',32:'Space',13:'Enter',27:'Escape',65:'KeyA',68:'KeyD',87:'KeyW',83:'KeyS',88:'KeyX',90:'KeyZ',72:'KeyH',80:'KeyP',77:'KeyM'};

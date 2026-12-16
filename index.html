@@ -421,7 +421,8 @@ function boxMats(){if(_boxM)return _boxM;const t=new T.MeshLambertMaterial({map:
   return _boxM=[sd,sd,sd,sd,t,sd]}
 // 雨衣：方塊斗篷罩住身體、背包和大腿，再加一個方帽兜
 const COATM=[PAL.yellow,PAL.sky,PAL.pink,PAL.mint,PAL.peach].map(c=>new T.MeshLambertMaterial({color:c,transparent:true,opacity:.9}));
-function coat(p,z,hy,m){B(.62,.78,.52,m,0,hy+.3,z+.06,p);B(.68,.28,.72,m,0,hy+.02,z+.06,p);B(.48,.3,.5,m,0,hy+1.02,z+.04,p)}
+// 雨衣：身體、下擺、脖子那圈（把帽子和身體接起來）、帽子
+function coat(p,z,hy,m){B(.62,.78,.52,m,0,hy+.3,z+.06,p);B(.68,.28,.72,m,0,hy+.02,z+.06,p);B(.46,.24,.46,m,0,hy+.76,z+.07,p);B(.5,.38,.5,m,0,hy+1.0,z+.05,p)}
 // 台灣速克達：前擋板、低踏板、後車殼、坐墊、後扶手、後照鏡、白底車牌
 function scooter(col,riders=0,o={}){const g=new T.Group();
   B(.5,.8,.2,col,0,.78,-.62,g);B(.4,.1,.6,PAL.ink,0,.36,-.2,g);B(.5,.44,.86,col,0,.6,.36,g);

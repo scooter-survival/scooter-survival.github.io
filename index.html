@@ -364,6 +364,8 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
   // 貓耳安全帽、圍巾、貓尾巴（會擺）
   if(o.catears){const hc=o.helm;for(const x of[-.13,.13]){const e=piv(x,hy+1.13,z+.02,p);B(.15,.09,.09,hc,0,.04,0,e);B(.07,.08,.09,hc,0,.12,0,e);B(.07,.05,.02,0xff7aa2,0,.05,-.05,e);wag(e,'z',.1,5,x*9)}}
   if(o.hairBack)B(.36,.3,.06,o.hairBack,0,hy+.82,z+.2,p);
+  // 長頭髮：從安全帽下面一路披到背上，髮尾隨風微微擺
+  if(o.longHair){B(.4,.36,.08,o.longHair,0,hy+.82,z+.2,p);const t=piv(0,hy+.64,z+.22,p);B(.38,.36,.07,o.longHair,0,-.16,.02,t);wag(t,'x',.08,6)}
   if(o.ponytail){const t=piv(0,hy+.96,z+.24,p);B(.12,.3,.12,o.ponytail,0,-.14,.04,t);B(.1,.06,.1,0xff7aa2,0,.02,0,t);wag(t,'x',.18,7)}
   if(o.scarf){B(.3,.08,.3,o.scarf,0,hy+.64,z,p);const t=piv(.08,hy+.63,z+.15,p);B(.1,.04,.36,o.scarf,0,0,.17,t);wag(t,'x',.22,10)}
   if(o.catTail){const t=piv(0,hy+.06,z+.16,p),C=o.catTail;B(.08,.08,.3,C,0,0,.14,t);const t2=piv(0,0,.28,t);B(.08,.3,.08,C,0,.14,0,t2);B(.09,.08,.09,0xff7aa2,0,.3,0,t2);wag(t,'y',.35,4);wag(t2,'x',.25,4,1)}
@@ -693,7 +695,7 @@ const RSTYLE={def:{helm:PAL.white,stripe:PAL.rose,shirt:0xf28a4a,pants:0x4a5a8a,
   student:{helm:0x2a2a36,half:true,shirt:PAL.white,upper:PAL.white,arm:PAL.skin,pants:0x2b3a6a,uniform:true,satchel:true,bag:false},
   office:{helm:0x9a2a3a,shirt:0x2e3448,arm:0x2e3448,pants:0x3a4058,suit:true,collar:true,tie:0xd94a4a,case:true,bag:false},
   santaizi:{bighead:true,shirt:0xd94a4a,arm:0xd94a4a,pants:PAL.yellow,shoe:0xd94a4a,bag:false},
-  dogwalker:{helm:0xa8d8f0,shirt:0xfff0b8,upper:0xfff0b8,arm:PAL.skin,pants:0x6a8ac8,shoe:PAL.white,ponytail:0x3a2a22,hairBack:0x3a2a22,dog:true,bag:false},
+  dogwalker:{helm:0xa8d8f0,shirt:0xfff0b8,upper:0xfff0b8,arm:PAL.skin,pants:0x6a8ac8,shoe:PAL.white,longHair:0x3a2a22,dog:true,bag:false},
   catgirl:{helm:0xf7b6cf,catears:true,shirt:0xc8b6f0,arm:0xc8b6f0,pants:0x5a5a8a,shoe:PAL.white,hairBack:0x5a3a2a,scarf:0xff8aa8,catTail:0x5a3a2a,bag:false},
   shiba:{shiba:true,neck:0xe8a05a,shirt:0x6ab0e0,arm:0xe8a05a,pants:0xe8a05a,shoe:0xfff4e6,shibaTail:true,bag:false},
   courier:{helm:0xf72a81,stripe:PAL.white,shirt:0xf72a81,arm:0xf72a81,pants:PAL.ink,vest:true,box:true,bag:false}};
@@ -709,8 +711,9 @@ function buildPlayer(rid,bid){if(PM)P.remove(PM);const ro=RSTYLE[rid]||RSTYLE.de
   const vis=pCoat.visible;pCoat.clear();coat(pCoat,PM.userData.rz,PM.userData.hy,COATM[0]);pCoat.visible=vis;rider.add(pCoat)}
 // ---------- 珍奶商店 ----------
 const RIDERS=[{id:'def',n:'機車騎士',p:0,d:'白色安全帽、橘色上衣'},{id:'courier',n:'外送員',p:500,d:'粉紅外套、粉紅安全帽、粉紅保溫箱'},{id:'auntie',n:'桃色風暴',p:700,d:'紫紅羽絨外套、燙捲頭髮、側背包'},{id:'student',n:'沒有駕照的高中生',p:300,d:''},{id:'office',n:'社畜',p:300,d:''},{id:'uncle',n:'廟口阿伯',p:500,d:'白汗衫、藍白拖、斗笠、肩上毛巾'},{id:'santaizi',n:'電音三太子',p:800,d:''},{id:'catgirl',n:'貓耳少女',p:500,d:''},{id:'dogwalker',n:'遛狗姐姐',p:600,d:''},{id:'shiba',n:'柴犬騎士',p:800,d:''}];
-const BIKES=[{id:'def',n:'飆風小紅',p:0,d:'陪你出道的第一台'},{id:'veggie',n:'買菜車',p:500,d:''},{id:'mobility',n:'四輪電動車',p:700,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改管速可達',p:900,d:'白黑車身、粉紅擋泥板'},{id:'retro',n:'復古檔車',p:1000,d:''},{id:'cargo',n:'回收聯結車',p:900,d:''},{id:'temple',n:'神轎機車',p:1000,d:''},{id:'macaron',n:'馬卡龍速可達',p:500,d:''},{id:'duck',n:'鴨鴨車',p:700,d:''},{id:'cloud',n:'雲朵機車',p:800,d:''}];
+const BIKES=[{id:'def',n:'飆風小紅',p:0,d:'陪你出道的第一台'},{id:'veggie',n:'買菜車',p:500,d:''},{id:'mobility',n:'四輪電動車',p:700,d:'四輪、靠背座椅、前置物籃'},{id:'ev',n:'電動機車',p:500,d:'白色流線車身、藍色發光燈條'},{id:'sport',n:'改管速可達',p:900,d:'白黑車身、粉紅擋泥板'},{id:'retro',n:'復古檔車',p:1000,d:''},{id:'cargo',n:'回收聯結車',p:900,d:''},{id:'temple',n:'神轎機車',p:1000,d:''},{id:'macaron',n:'馬卡龍速可達',p:500,d:''},{id:'duck',n:'鴨鴨車',p:700,d:''}];
 let shop={w:0,own:['r:def','b:def'],r:'def',b:'def'};try{const v=JSON.parse(localStorage.getItem('moto-shop'));if(v&&Array.isArray(v.own))shop=v}catch(e){}
+if(shop.b==='cloud')shop.b='def';
 shop.c??=0;shop.up??={};shop.st??=0;shop.sb??=0;
 // 舊版存檔：汽油每級 +2 秒 → 新版每級 +1 秒
 if((shop.v||1)<2){if(shop.up.gas)shop.up.gas*=2;shop.v=2}

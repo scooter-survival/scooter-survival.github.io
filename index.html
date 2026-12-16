@@ -157,8 +157,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 /* 珍奶商店：從下面滑上來的面板，上半部看得到正在試穿的造型 */
 .shop{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 10px}
 .shop[hidden]{display:none}
-.shop>div{width:min(100%,540px);background:var(--card);color:var(--ink);border:4px solid #3a3448;border-bottom:0;border-radius:18px 18px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom));animation:sheet .35s cubic-bezier(.3,1.3,.5,1)}
+.shop>div{width:min(100%,540px);max-height:62svh;overflow:auto;background:var(--card);color:var(--ink);border:4px solid #3a3448;border-bottom:0;border-radius:18px 18px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom));animation:sheet .35s cubic-bezier(.3,1.3,.5,1)}
 @keyframes sheet{from{transform:translateY(100%)}}
+/* 電腦橫向：商店改在右側欄，左邊留給試穿預覽 */
+@media (min-aspect-ratio:5/4) and (min-width:700px){
+  .shop{left:auto;top:0;width:min(420px,44vw);padding:0;align-items:stretch}
+  .shop>div{width:100%;max-height:none;height:100%;border-radius:18px 0 0 18px;border-bottom:4px solid #3a3448;border-right:0;padding:16px;display:flex;flex-direction:column;animation:side .35s cubic-bezier(.3,1.3,.5,1)}
+  .shop .sgrid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;flex:1;align-content:start}
+  .shop .it{min-height:74px}}
+@keyframes side{from{transform:translateX(100%)}}
 .shd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:22px;color:var(--rose)}
 .wal{font-size:15px;background:var(--yel);border:3px solid #3a3448;border-radius:10px;padding:2px 10px;color:#3a3448}
 .tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1;min-height:40px;background:#fffdf6;font-size:16px}.tabs button.on{background:var(--pink);color:#fff}
@@ -308,7 +315,7 @@ function seg(a,b,t,c,p){const A=new T.Vector3(...a),E=new T.Vector3(...b),d=E.cl
 function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),hy=o.hy??.92,arm=o.arm??sh,shin=o.shin??pa,shoe=o.shoe??PAL.ink,
   fy=o.footY??.42,hY=o.handY??1.27,hZ=o.handZ??-.64;
   B(.44,.56,.28,sh,0,hy+.32,z,p);
-  for(const x of[-1,1]){seg([x*.25,hy+.54,z],[x*.29,hy+.3,z-.3],.12,arm,p);
+  for(const x of[-1,1]){seg([x*.25,hy+.54,z],[x*.29,hy+.3,z-.3],.12,o.upper??arm,p);if(o.upper)seg([x*.25,hy+.56,z],[x*.27,hy+.42,z-.15],.15,o.upper,p);
     if(o.hands!==false)seg([x*.29,hy+.3,z-.3],[x*.34,hY,hZ],.11,arm,p);else seg([x*.29,hy+.3,z-.3],[x*.18,hy+.24,z-.5],.11,arm,p);
     B(.18,.18,.48,pa,x*.13,hy+.02,z-.22,p);B(.16,hy+.04-fy,.16,shin,x*.15,(hy+.04+fy)/2,z-.48,p);B(.16,.08,.24,shoe,x*.15,fy,z-.54,p);
     if(o.slipper)B(.17,.03,.25,PAL.white,x*.15,fy+.05,z-.58,p)}
@@ -324,6 +331,11 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
   else B(.34,.34,.34,PAL.skin,0,hy+.84,z,p);
   if(o.bighead){}
   else if(o.hat==='straw'){const c=0xdcbc72;B(.86,.06,.86,c,0,hy+1.01,z,p);B(.6,.1,.6,c,0,hy+1.08,z,p);B(.36,.1,.36,c,0,hy+1.17,z,p);B(.14,.08,.14,c,0,hy+1.25,z,p);B(.88,.03,.06,0x9a6a3a,0,hy+1.0,z+.4,p)}
+  else if(o.half){const hc=o.helm,K=0x1e1a24;
+    // 1/2 瓜皮安全帽：只蓋頭頂的半圓殼，下面露出頭髮，兩條下巴帶
+    B(.36,.1,.36,K,0,hy+.98,z+.02,p);B(.36,.22,.06,K,0,hy+.88,z+.18,p);
+    B(.42,.12,.44,hc,0,hy+1.07,z+.02,p);B(.34,.08,.36,hc,0,hy+1.16,z+.02,p);B(.2,.04,.22,hc,0,hy+1.21,z+.02,p);B(.44,.03,.46,0x8a8ca6,0,hy+1.01,z+.02,p);
+    for(const x of[-.18,.18])B(.03,.24,.03,K,x,hy+.88,z-.02,p);B(.2,.03,.03,K,0,hy+.76,z-.1,p)}
   else{const hc=o.helm??pick(HELM);B(.44,.2,.46,hc,0,hy+1.03,z+.02,p);B(.44,.26,.12,hc,0,hy+.86,z+.19,p);B(.06,.24,.38,hc,-.21,hy+.88,z+.02,p);B(.06,.24,.38,hc,.21,hy+.88,z+.02,p);
     if(o.stripe)B(.1,.04,.48,o.stripe,0,hy+1.14,z+.02,p)}
   // 羽絨外套：一格一格鼓起來的橫條、加粗的袖子和立領
@@ -337,6 +349,17 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
   if(o.towel){B(.16,.04,.34,PAL.white,-.17,hy+.62,z,p);B(.16,.36,.04,PAL.white,-.17,hy+.45,z+.16,p);B(.17,.05,.05,PAL.blue,-.17,hy+.33,z+.17,p)}
   // 反光條（外送員）
   if(o.vest){B(.46,.06,.02,0xe8e8f0,0,hy+.44,z+.15,p);B(.46,.06,.02,0xe8e8f0,0,hy+.22,z+.15,p)}
+  // 高中生：白襯衫的門襟、鈕扣、領子、口袋繡字、背後的剪接線和中間的摺，黑皮帶
+  if(o.uniform){const L=0xd8dce6,N=0x2b3a6a;B(.06,.5,.02,L,0,hy+.33,z-.15,p);for(let i=0;i<4;i++)B(.05,.05,.03,N,0,hy+.52-i*.13,z-.16,p);
+    for(const x of[-1,1]){const c=B(.16,.05,.22,PAL.white,x*.1,hy+.62,z-.02,p);c.rotation.z=x*-.35;B(.14,.12,.02,PAL.white,x*.1,hy+.56,z-.15,p)}
+    B(.12,.12,.02,L,-.12,hy+.42,z-.15,p);B(.1,.025,.02,0x4a7ad8,-.12,hy+.4,z-.165,p);
+    B(.44,.025,.02,L,0,hy+.48,z+.145,p);B(.03,.3,.02,L,0,hy+.3,z+.145,p);B(.46,.06,.3,PAL.ink,0,hy+.07,z,p)}
+  // 上班族：西裝外套（墊肩、前面的翻領和白襯衫 V 領、釦子、背後的開衩、袖口露出白襯衫）
+  if(o.suit){const J=o.shirt,D=0x1e2232;B(.5,.6,.32,J,0,hy+.31,z,p);B(.5,.16,.34,J,0,hy+.04,z+.02,p);for(const x of[-1,1])B(.16,.1,.32,J,x*.24,hy+.58,z,p);
+    B(.14,.32,.02,PAL.white,0,hy+.46,z-.165,p);B(.06,.28,.02,o.tie,0,hy+.42,z-.175,p);for(const x of[-1,1]){const l=B(.08,.34,.02,D,x*.1,hy+.44,z-.17,p);l.rotation.z=x*.3}
+    B(.05,.05,.02,PAL.ink,0,hy+.2,z-.17,p);B(.05,.05,.02,PAL.ink,0,hy+.08,z-.17,p);
+    B(.02,.2,.02,D,0,hy+.02,z+.19,p);B(.46,.02,.02,D,0,hy+.2,z+.17,p);
+    for(const x of[-1,1])B(.13,.13,.06,PAL.white,x*.335,hy+.36,hZ+.12,p)}
   // 高中生：斜背書包
   if(o.satchel){seg([.2,hy+.6,z+.15],[-.2,hy+.08,z+.17],.06,0x2b3a6a,p);B(.4,.32,.12,0x2b3a6a,-.24,hy+.06,z+.14,p);B(.3,.06,.02,PAL.white,-.24,hy+.1,z+.21,p)}
   // 上班族：白領子、往後飄的紅領帶、腳踏板上的公事包
@@ -398,8 +421,8 @@ function mobility(o){const g=new T.Group(),C=0xd94a4a;
   const r=new T.Group();g.add(r);person(r,.3,{...o,hy:1.1,footY:.66,handY:1.3,handZ:-.66});g.userData.r=r;g.userData.rz=.3;g.userData.hy=1.1;return g}
 // 買菜車：前籃塞滿青菜、蔥往上冒，腳踏板放一袋水果
 function veggieBike(o){const g=scooter(0x7ac8d8,1,o),Gr=0x5ab04a;
-  B(.56,.3,.36,0xc89a5a,0,1.18,-.96,g);for(const [x,zz] of[[-.15,-.96],[.12,-.9],[0,-1.04]])B(.2,.18,.2,Gr,x,1.38,zz,g);
-  for(const x of[-.08,.06]){B(.05,.5,.05,0xe8f0d8,x,1.55,-.9,g);B(.07,.24,.07,Gr,x,1.9,-.9,g)}
+  B(.56,.28,.36,0xc89a5a,0,.9,-.94,g);B(.2,.14,.1,PAL.dgray,0,.98,-.74,g);for(const [x,zz] of[[-.15,-.96],[.12,-.9],[0,-1.02]])B(.2,.16,.2,Gr,x,1.08,zz,g);
+  for(const x of[-.08,.06]){B(.05,.3,.05,0xe8f0d8,x,1.18,-1.0,g);B(.07,.18,.07,Gr,x,1.4,-1.0,g)}
   B(.4,.26,.2,PAL.white,0,.54,-.26,g);for(const [x,c] of[[-.1,PAL.rose],[.1,0xf39a4a]])B(.14,.14,.14,c,x,.72,-.26,g);return g}
 // 復古檔車：圓大燈、水滴油箱、長坐墊、外露引擎、鍍鉻排氣管
 function retroBike(o){const g=new T.Group(),C=0xb83a3a,Cr=0xd8dce6,K=PAL.ink;
@@ -628,8 +651,8 @@ const oncoming=[];for(let i=0;i<4;i++){const g=Math.random()<.2?bus():car(pick(C
 const RSTYLE={def:{helm:PAL.white,stripe:PAL.rose,shirt:0xf28a4a,pants:0x4a5a8a,bag:true,bagC:PAL.ink},
   uncle:{hat:'straw',shirt:PAL.white,arm:PAL.skin,pants:0x4a5a8a,shin:PAL.skin,shoe:PAL.blue,slipper:true,towel:true,bag:false},
   auntie:{helm:0xf2e6f8,shirt:0xa83cc0,arm:0xa83cc0,pants:0x3a3448,puffer:[0xa83cc0,0xbe5ad4,0x5a1e6e],perm:true,purse:true,bag:false},
-  student:{helm:PAL.white,stripe:0x4a7ad8,shirt:PAL.white,arm:PAL.white,pants:0x2b3a6a,satchel:true,bag:false},
-  office:{helm:PAL.dgray,shirt:0x2e3448,arm:0x2e3448,pants:0x2e3448,collar:true,tie:0xd94a4a,case:true,bag:false},
+  student:{helm:PAL.white,half:true,shirt:PAL.white,upper:PAL.white,arm:PAL.skin,pants:0x2b3a6a,uniform:true,satchel:true,bag:false},
+  office:{helm:PAL.dgray,shirt:0x2e3448,arm:0x2e3448,pants:0x3a4058,suit:true,collar:true,tie:0xd94a4a,case:true,bag:false},
   santaizi:{bighead:true,shirt:0xd94a4a,arm:0xd94a4a,pants:PAL.yellow,shoe:0xd94a4a,bag:false},
   courier:{helm:0xf72a81,stripe:PAL.white,shirt:0xf72a81,arm:0xf72a81,pants:PAL.ink,vest:true,box:true,bag:false}};
 const P=new T.Group();scene.add(P);let PM=null,rider=null;const pCoat=new T.Group();
@@ -647,7 +670,7 @@ const BIKES=[{id:'def',n:'粉紅速克達',p:0,d:'陪你出道的第一台'},{id
 let shop={w:0,own:['r:def','b:def'],r:'def',b:'def'};try{const v=JSON.parse(localStorage.getItem('moto-shop'));if(v&&Array.isArray(v.own))shop=v}catch(e){}
 shop.c??=0;shop.up??={};shop.st??=0;
 const shopSave=()=>{try{localStorage.setItem('moto-shop',JSON.stringify(shop))}catch(e){}};
-let shopTab='r',prev=null,shopFrom='title';
+let shopTab='r',prev=null,shopFrom='title',pv={r:null,b:null};
 buildPlayer(shop.r,shop.b);
 
 
@@ -784,7 +807,7 @@ function envStep(dt,now){const Z=ZONES[s.zone||0],k=now?1:Math.min(1,dt*.8);
 
 // ---------- 特殊事件 ----------
 const EVENTS=[{id:'red',at:2000},{id:'police',at:2500},{id:'garbage',at:3000}];
-const touch=matchMedia('(hover:none)').matches;
+const touch=matchMedia('(hover:none)').matches;const sideMQ=matchMedia('(min-aspect-ratio:5/4) and (min-width:700px)');
 const EVW={red:()=>'前方紅燈！小心橫向來車',police:()=>touch?'前方臨檢！按住煞車減速':'前方臨檢！按住 Z 減速',garbage:()=>'垃圾車來了！小心倒垃圾的人'};
 function spawnEvent(zb){let av=EVENTS.filter(e=>e.at<=s.dist&&e.id!==s.lastE);if(!av.length)av=EVENTS.filter(e=>e.at<=s.dist);if(!av.length)return false;
   const e=pick(av);s.lastE=e.id;
@@ -943,9 +966,9 @@ function renderShop(){updWallet();$('tabR').classList.toggle('on',shopTab==='r')
   if(eq){a.textContent='使用中';a.disabled=true}else if(own){a.textContent='使用';a.disabled=false}
   else if(shop.w>=it.p){a.textContent=`購買（${it.p} 杯）`;a.disabled=false}else{a.textContent=`還差 ${it.p-shop.w} 杯`;a.disabled=true}}
 // 試穿：選到的那一項換上去，另一類維持目前裝備
-function preview(){if(shopTab==='u')return buildPlayer(shop.r,shop.b);buildPlayer(shopTab==='r'?(prev??shop.r):shop.r,shopTab==='b'?(prev??shop.b):shop.b)}
+function preview(){buildPlayer(pv.r??shop.r,pv.b??shop.b)}
 function openShop(from){shopFrom=from;$('ov').hidden=true;$('tap').hidden=true;title=true;$('scr').classList.add('title');
-  P.position.set(0,0,0);P.rotation.set(0,0,0);s.px=0;s.py=0;prev=null;renderShop();preview();$('shop').hidden=false}
+  P.position.set(0,0,0);P.rotation.set(0,0,0);s.px=0;s.py=0;prev=null;pv={r:null,b:null};renderShop();preview();$('shop').hidden=false}
 function closeShop(){$('shop').hidden=true;prev=null;buildPlayer(shop.r,shop.b);updWallet();if(shopFrom==='over')$('ov').hidden=false;else $('tap').hidden=false}
 function shopAct(){if(shopTab==='u'){const it=upInfo(UPS.find(x=>x.id===(prev??'helm')));if(it.max||shop.c<it.p)return;shop.c-=it.p;
     if(it.use)shop.st++;else shop.up[it.id]=(shop.up[it.id]||0)+1;shopSave();sfx.power();pop('買到了！');renderShop();return}
@@ -1128,9 +1151,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last|
   s.shake=Math.max(0,(s.shake||0)-dt);const k=s.shake*.6;
   sun.position.set(s.px-10,24,10);sun.target.position.set(s.px,0,-16);
   tT+=dt;camB+=((title?0:1)-camB)*Math.min(1,dt*2.2);const e=camB*camB*(3-2*camB);
-  const shopOn=!$('shop').hidden;shK+=((shopOn?1:0)-shK)*Math.min(1,dt*4);const rad=3.6+2.2*shK,an=tT*.3+.9,tx=Math.sin(an)*rad,tz=Math.cos(an)*rad+.6;
-  cam.position.set(tx+(s.px*.55-tx)*e+rnd(-k,k),1.7+1.6*shK+(1.2-1.6*shK+s.py*.35)*e+rnd(-k,k),tz+(6.2-tz)*e);
-  cam.lookAt(s.px*.55*e,1.3-1.9*shK+(-.4+1.9*shK+s.py*.2)*e,-.3-8.7*e);
+  const shopOn=!$('shop').hidden,sideX=shK*(sideMQ.matches?1.9:0);shK+=((shopOn?1:0)-shK)*Math.min(1,dt*4);const rad=3.6+2.2*shK,an=tT*.3+.9,tx=Math.sin(an)*rad,tz=Math.cos(an)*rad+.6;
+  cam.position.set(tx+(s.px*.55-tx)*e+rnd(-k,k)+sideX,1.7+1.6*shK+(1.2-1.6*shK+s.py*.35)*e+rnd(-k,k),tz+(6.2-tz)*e);
+  cam.lookAt(s.px*.55*e+sideX,1.3-1.9*shK+(-.4+1.9*shK+s.py*.2)*e,-.3-8.7*e);
   if(s.over&&s.crash<1&&!(s.hs>0)){s.crash=Math.min(1,s.crash+dt*1.6);const c=s.crash;P.rotation.z=s.crashDir*c*1.6;P.rotation.x=-c*.6;P.position.y=Math.sin(c*Math.PI)*.9;P.position.z=c*1.2}
   if(rider&&rider.userData.bh)rider.userData.bh.rotation.z=Math.sin(tT*7)*.14;
   const f=fovB+(s.mul-1)*14+(s.fp||0);if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}
@@ -1156,8 +1179,8 @@ $('revA').addEventListener('click',()=>{clearInterval(revT);fakeAd(revive)});
 $('revC').addEventListener('click',()=>{if(shop.c<5)return;shop.c-=5;shopSave();updWallet();revive()});
 $('revN').addEventListener('click',revNo);
 $('dbl').addEventListener('click',()=>{$('dbl').hidden=true;fakeAd(()=>{if(s.dbl)return;s.dbl=true;shop.w+=s.boba;shopSave();updWallet();ovMsg();pop('珍奶加倍！')})});$('sact').addEventListener('click',shopAct);
-$('tabR').addEventListener('click',()=>{shopTab='r';prev=null;renderShop();preview()});$('tabB').addEventListener('click',()=>{shopTab='b';prev=null;renderShop();preview()});$('tabU').addEventListener('click',()=>{shopTab='u';prev=null;renderShop();preview()});
-$('sgrid').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;prev=b.dataset.id;renderShop();preview()});
+for(const [id,t] of[['tabR','r'],['tabB','b'],['tabU','u']])$(id).addEventListener('click',()=>{shopTab=t;prev=pv[t]??null;renderShop();preview()});
+$('sgrid').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;prev=b.dataset.id;if(shopTab!=='u')pv[shopTab]=prev;renderShop();preview()});
 updWallet();
 $('pause').addEventListener('click',togglePause);
 $('mute').addEventListener('click',()=>setBgm(!bg.on));

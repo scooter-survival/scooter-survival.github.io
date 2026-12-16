@@ -361,7 +361,7 @@ function person(p,z,o={}){const sh=o.shirt??pick(SHIRT),pa=o.pants??pick(PANTS),
     B(.02,.2,.02,D,0,hy+.02,z+.19,p);B(.46,.02,.02,D,0,hy+.2,z+.17,p);
     for(const x of[-1,1])B(.13,.13,.06,PAL.white,x*.335,hy+.36,hZ+.12,p)}
   // 高中生：斜背書包
-  if(o.satchel){seg([.2,hy+.6,z+.15],[-.2,hy+.08,z+.17],.06,0x2b3a6a,p);B(.4,.32,.12,0x2b3a6a,-.24,hy+.06,z+.14,p);B(.3,.06,.02,PAL.white,-.24,hy+.1,z+.21,p)}
+  if(o.satchel){const S=0x2b3a6a;seg([.2,hy+.6,z+.15],[-.2,hy+.08,z+.17],.06,S,p);seg([.2,hy+.6,z-.16],[-.22,hy+.08,z-.16],.06,S,p);B(.08,.05,.34,S,.2,hy+.62,z,p);seg([-.22,hy+.08,z-.16],[-.24,hy+.08,z+.14],.06,S,p);B(.4,.32,.12,0x2b3a6a,-.24,hy+.06,z+.14,p);B(.3,.06,.02,PAL.white,-.24,hy+.1,z+.21,p)}
   // 上班族：白領子、往後飄的紅領帶、腳踏板上的公事包
   if(o.collar)B(.32,.08,.22,PAL.white,0,hy+.62,z,p);
   if(o.tie){const t=B(.1,.03,.44,o.tie,.1,hy+.66,z+.22,p);t.rotation.set(-.35,0,.25)}
@@ -651,8 +651,8 @@ const oncoming=[];for(let i=0;i<4;i++){const g=Math.random()<.2?bus():car(pick(C
 const RSTYLE={def:{helm:PAL.white,stripe:PAL.rose,shirt:0xf28a4a,pants:0x4a5a8a,bag:true,bagC:PAL.ink},
   uncle:{hat:'straw',shirt:PAL.white,arm:PAL.skin,pants:0x4a5a8a,shin:PAL.skin,shoe:PAL.blue,slipper:true,towel:true,bag:false},
   auntie:{helm:0xf2e6f8,shirt:0xa83cc0,arm:0xa83cc0,pants:0x3a3448,puffer:[0xa83cc0,0xbe5ad4,0x5a1e6e],perm:true,purse:true,bag:false},
-  student:{helm:PAL.white,half:true,shirt:PAL.white,upper:PAL.white,arm:PAL.skin,pants:0x2b3a6a,uniform:true,satchel:true,bag:false},
-  office:{helm:PAL.dgray,shirt:0x2e3448,arm:0x2e3448,pants:0x3a4058,suit:true,collar:true,tie:0xd94a4a,case:true,bag:false},
+  student:{helm:0xf6c454,half:true,shirt:PAL.white,upper:PAL.white,arm:PAL.skin,pants:0x2b3a6a,uniform:true,satchel:true,bag:false},
+  office:{helm:0xc8ccd6,shirt:0x2e3448,arm:0x2e3448,pants:0x3a4058,suit:true,collar:true,tie:0xd94a4a,case:true,bag:false},
   santaizi:{bighead:true,shirt:0xd94a4a,arm:0xd94a4a,pants:PAL.yellow,shoe:0xd94a4a,bag:false},
   courier:{helm:0xf72a81,stripe:PAL.white,shirt:0xf72a81,arm:0xf72a81,pants:PAL.ink,vest:true,box:true,bag:false}};
 const P=new T.Group();scene.add(P);let PM=null,rider=null;const pCoat=new T.Group();
